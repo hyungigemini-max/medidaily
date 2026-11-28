@@ -216,7 +216,35 @@
         ? "🤖 AI 실시간 출제 연결됨"
         : "📦 샘플 모드";
       const history = JSON.parse(localStorage.getItem("seen_terms") || "[]");
-      document.getElementById("historyCountText").textContent = `지금까지 학습한 표현: ${history.length}개`; }  function setSpeed(rate) { speechRate = rate; document.getElementById("speedNormal").classList.toggle("active", rate === 1.0); document.getElementById("speedSlow").classList.toggle("active", rate === 0.75); }  function speak(text) { if (!("speechSynthesis" in window)) { alert("이 브라우저는 음성 듣기를 지원하지 않습니다."); return; } window.speechSynthesis.cancel(); const utter = new SpeechSynthesisUtterance(text); utter.lang = "en-US"; utter.rate = speechRate; window.speechSynthesis.speak(utter); }  function speakCard(targetId, idx, field) { const item = renderedStore[targetId]?.[idx]; if (item && item[field]) speak(item[field]); }  function switchTab(tabId, btn) { document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active")); document.getElementById(`tab-${tabId}`).classList.add("active");
+      document.getElementById("historyCountText").textContent = `지금까지 학습한 표현: ${history.length}개`;
+    }
+
+    function setSpeed(rate) {
+      speechRate = rate;
+      document.getElementById("speedNormal").classList.toggle("active", rate === 1.0);
+      document.getElementById("speedSlow").classList.toggle("active", rate === 0.75);
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("이 브라우저는 음성 듣기를 지원하지 않습니다.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = speechRate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCard(targetId, idx, field) {
+      const item = renderedStore[targetId]?.[idx];
+      if (item && item[field]) speak(item[field]);
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(`tab-${tabId}`).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       if (tabId === "bookmarks") renderBookmarks();
@@ -265,6 +293,161 @@
 
       const prompt = `당신은 한국 대학병원 간호사와 의료진을 위한 실전 의학영어 튜터입니다.
 다음 조건으로 정확히 2개의 학습 카드를 JSON 배열로만 응답하세요. (마크다운 코드블록 없이 순수 JSON만 출력)
-- 구성: \${catInstruction}
-- 제외할 기존 학습 표현: \${seen.length ? seen.join(", ") : "없음"}
+- 구성: ${catInstruction}
+- 제외할 기존 학습 표현: ${seen.length ? seen.join(", ") : "없음"}
 - 각 객체 형식:
+{"id":"고유문자열","category":"imaging 또는 term 또는 conv","tag":"세부카테고리(예: Chest X-ray, 심장초음파, 중환자실 회화)","en":"영어 표현","pron":"한글 발음 표기","ko":"정확한 한국어 뜻","exEn":"실제 임상/판독 영어 예문 1문장","exKo":"예문 한국어 해석","tip":"실무에서 유용한 1줄 팁"}`;
+
+      try {
+        const res = await fetch(PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message || "서버 오류");
+
+        let rawText = data.candidates[0].content.parts[0].text.trim();
+        rawText = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const items = JSON.parse(rawText);
+
+        localStorage.setItem(cacheKey, JSON.stringify(items));
+        const updatedSeen = [...new Set([...seen, ...items.map(i => i.en)])];
+        localStorage.setItem("seen_terms", JSON.stringify(updatedSeen));
+        updateStatusUI();
+        renderCards(items, "cardsContainer");
+      } catch (err) {
+        container.innerHTML = `<div class="empty-msg">⚠️ AI 서버 연결 오류: ${err.message}<br><br>잠시 후 다시 시도해 주세요.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ 새 표현 2개 뽑기";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCards(items, targetId) {
+      renderedStore[targetId] = items || [];
+      const container = document.getElementById(targetId);
+      if (!items || !items.length) {
+        container.innerHTML = `<div class="empty-msg">저장된 표현이 없습니다.<br>학습 카드의 ☆ 버튼을 눌러 단어장에 모아보세요.</div>`;
+        return;
+      }
+
+      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
+      container.innerHTML = items.map((item, idx) => {
+        const isStarred = bookmarks.some(b => b.en === item.en);
+        const tagClass = item.category === "imaging" ? "imaging" : (item.category === "conv" ? "conv" : "");
+        return `
+          <div class="card">
+            <div class="card-header">
+              <span class="tag ${tagClass}">${escapeHtml(item.tag)}</span>
+              <div class="card-actions">
+                <button class="icon-btn" title="발음 듣기" onclick="speakCard('${targetId}', ${idx}, 'en')">🔊</button>
+                <button class="icon-btn ${isStarred ? "starred" : ""}" title="단어장 저장" onclick="toggleBookmark('${targetId}', ${idx})">${isStarred ? "★" : "☆"}</button>
+              </div>
+            </div>
+            <div class="en-title">${escapeHtml(item.en)}</div>
+            <div class="pronunciation">[${escapeHtml(item.pron)}]</div>
+            <div class="ko-meaning">${escapeHtml(item.ko)}</div>
+            <div class="example-box">
+              <div class="example-en">${escapeHtml(item.exEn)}</div>
+              <div class="example-ko">${escapeHtml(item.exKo)}</div>
+              <button class="play-ex-btn" onclick="speakCard('${targetId}', ${idx}, 'exEn')">▶ 예문 듣기</button>
+            </div>
+            ${item.tip ? `<div class="tip-box">💡 ${escapeHtml(item.tip)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleBookmark(targetId, idx) {
+      const item = renderedStore[targetId]?.[idx];
+      if (!item) return;
+
+      let bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
+      const exists = bookmarks.some(b => b.en === item.en);
+      bookmarks = exists ? bookmarks.filter(b => b.en !== item.en) : [item, ...bookmarks];
+      localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+
+      renderCards(renderedStore.cardsContainer, "cardsContainer");
+      if (document.getElementById("tab-bookmarks").classList.contains("active")) {
+        renderBookmarks();
+      }
+    }
+
+    function renderBookmarks() {
+      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
+      renderCards(bookmarks, "bookmarksContainer");
+    }
+
+    async function translateKorean() {
+      const text = document.getElementById("koInput").value.trim();
+      const resultEl = document.getElementById("translateResult");
+      if (!text) {
+        alert("변환할 우리말을 입력해 주세요.");
+        return;
+      }
+
+      const btn = document.getElementById("translateBtn");
+      btn.disabled = true;
+      btn.textContent = "변환 중...";
+      resultEl.innerHTML = `<div class="empty-msg">🤖 의료 상황에 맞는 영어로 변환 중입니다...</div>`;
+
+      const prompt = `다음 한국어 의료 문장/용어를 영어로 변환해 순수 JSON 객체로만 답하세요 (코드블록 없이).
+입력: "${text}"
+형식:
+{"patient":"환자가 이해하기 쉬운 자연스러운 구어체 영어","clinical":"의료진 간 인계·영문 차팅용 전문 의학 영어","keywords":"핵심 의학 영단어 2~3개와 뜻"}`;
+
+      try {
+        const res = await fetch(PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message || "서버 오류");
+
+        let raw = data.candidates[0].content.parts[0].text.trim();
+        raw = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        lastTranslation = JSON.parse(raw);
+
+        resultEl.innerHTML = `
+          <div class="trans-block">
+            <div class="trans-label"><span>👤 환자 설명용 (쉬운 영어)</span><button class="icon-btn" onclick="speak(lastTranslation.patient)">🔊</button></div>
+            <div class="trans-text">${escapeHtml(lastTranslation.patient)}</div>
+          </div>
+          <div class="trans-block">
+            <div class="trans-label"><span>🩺 의료진·차팅용 (전문 영어)</span><button class="icon-btn" onclick="speak(lastTranslation.clinical)">🔊</button></div>
+            <div class="trans-text">${escapeHtml(lastTranslation.clinical)}</div>
+          </div>
+          <div class="trans-block">
+            <div class="trans-label"><span>🔑 핵심 의학 키워드</span></div>
+            <div class="trans-text" style="font-size:0.88rem; color:#475569;">${escapeHtml(lastTranslation.keywords)}</div>
+          </div>
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `<div class="empty-msg">⚠️ 변환 오류: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "영어로 변환하기";
+      }
+    }
+
+    function clearHistory() {
+      localStorage.removeItem("seen_terms");
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith("daily_cache_")) localStorage.removeItem(k);
+      });
+      updateStatusUI();
+      alert("학습 기록이 초기화되었습니다.");
+    }
+  </script>
+</body>
+</html>
