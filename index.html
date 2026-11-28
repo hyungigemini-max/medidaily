@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>MediDaily - 매일 의학영어</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #e8f1f8;
+      --accent: #0ea5a4;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --star: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 480px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 76px; }
+    header { background: var(--primary); color: #fff; padding: 18px 20px 16px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(15,76,129,0.15); }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.3px; }
+    .date-badge { font-size: 0.78rem; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 20px; }
+    .speed-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 0.8rem; color: #dbeafe; }
+    .speed-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 4px 10px; border-radius: 14px; font-size: 0.78rem; cursor: pointer; }
+    .speed-btn.active { background: #fff; color: var(--primary); font-weight: 700; }
+    main { padding: 16px; flex: 1; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; padding: 7px 13px; border-radius: 20px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .action-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .status-text { font-size: 0.78rem; color: var(--muted); }
+    .btn-refresh { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .btn-refresh:disabled { opacity: 0.6; cursor: wait; }
+    .card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); border: 1px solid var(--border); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .tag { font-size: 0.74rem; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: var(--primary-light); color: var(--primary); }
+    .tag.imaging { background: #ecfdf5; color: #047857; }
+    .tag.conv { background: #fef3c7; color: #b45309; }
+    .card-actions { display: flex; gap: 8px; }
+    .icon-btn { background: var(--bg); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+    .icon-btn.starred { color: var(--star); background: #fef3c7; }
+    .en-title { font-size: 1.22rem; font-weight: 800; color: var(--text); line-height: 1.35; margin-bottom: 4px; }
+    .pronunciation { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
+    .ko-meaning { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+    .example-box { background: #f8fafc; border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; line-height: 1.5; }
+    .example-en { color: var(--text); font-weight: 600; margin-bottom: 4px; }
+    .example-ko { color: var(--muted); font-size: 0.84rem; }
+    .tip-box { margin-top: 10px; font-size: 0.82rem; color: #475569; background: #f1f5f9; padding: 8px 10px; border-radius: 8px; line-height: 1.45; }
+    .play-ex-btn { margin-top: 8px; background: none; border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; color: var(--primary); font-weight: 600; cursor: pointer; }
+    .input-box { width: 100%; min-height: 92px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 0.95rem; resize: vertical; margin-bottom: 10px; background: #fff; }
+    .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.6; }
+    .trans-result { margin-top: 14px; }
+    .trans-block { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .trans-label { font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .trans-text { font-size: 0.96rem; font-weight: 600; line-height: 1.5; color: var(--text); }
+    .setting-card { background: #fff; border-radius: 14px; padding: 16px; border: 1px solid var(--border); margin-bottom: 12px; }
+    .setting-card h3 { font-size: 0.95rem; margin-bottom: 8px; }
+    .setting-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.55; margin-bottom: 10px; }
+    .btn-outline { width: 100%; background: #fff; color: #dc2626; border: 1px solid #fecaca; padding: 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 20; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.74rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; }
+    .nav-btn span.icon { font-size: 1.25rem; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 0.9rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-top">
+        <h1>🩺 MediDaily</h1>
+        <span class="date-badge" id="todayDate"></span>
+      </div>
+      <div class="speed-bar">
+        <span>원어민 발음 속도</span>
+        <div>
+          <button class="speed-btn active" id="speedNormal" onclick="setSpeed(1.0)">1.0x 보통</button>
+          <button class="speed-btn" id="speedSlow" onclick="setSpeed(0.75)">0.75x 천천히</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="tab-today" class="tab-panel active">
+        <div class="chips" id="categoryChips">
+          <button class="chip active" data-cat="all">전체 (균형)</button>
+          <button class="chip" data-cat="imaging">영상·심초음파 판독</button>
+          <button class="chip" data-cat="term">의학용어</button>
+          <button class="chip" data-cat="conv">병원 회화</button>
+        </div>
+        <div class="action-row">
+          <span class="status-text" id="modeStatus">연결 확인 중...</span>
+          <button class="btn-refresh" id="refreshBtn" onclick="loadCards(true)">✨ 새 표현 2개 뽑기</button>
+        </div>
+        <div id="cardsContainer"></div>
+      </section>
+
+      <section id="tab-translate" class="tab-panel">
+        <div class="setting-card">
+          <h3>한→영 의료 통역·차팅 변환</h3>
+          <p>환자에게 설명할 말이나 영문 차팅·인계하고 싶은 우리말을 입력하면 환자용과 의료진용 영어로 동시에 변환합니다.</p>
+          <textarea id="koInput" class="input-box" placeholder="예: 숨을 깊게 들이마시고 5초간 참아주세요. / 좌심실 구혈률이 35%로 감소해 있습니다."></textarea>
+          <button class="btn-primary" id="translateBtn" onclick="translateKorean()">영어로 변환하기</button>
+        </div>
+        <div id="translateResult" class="trans-result"></div>
+      </section>
+
+      <section id="tab-bookmarks" class="tab-panel">
+        <div id="bookmarksContainer"></div>
+      </section>
+
+      <section id="tab-manage" class="tab-panel">
+        <div class="setting-card">
+          <h3>📊 내 학습 기록</h3>
+          <p id="historyCountText">지금까지 학습한 표현: 0개</p>
+          <p>이미 학습한 표현은 AI가 자동으로 제외하고 새로운 표현을 출제합니다.</p>
+          <button class="btn-outline" onclick="clearHistory()">중복 방지 기록 초기화</button>
+        </div>
+        <div class="setting-card">
+          <h3>📱 앱처럼 아이콘 추가하기</h3>
+          <p>스마트폰 브라우저(크롬·삼성 인터넷) 메뉴에서 <strong>현재 페이지 추가 → 홈 화면</strong>을 누르면 바탕화면에 앱 아이콘이 생성됩니다.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="nav-btn active" onclick="switchTab('today', this)"><span class="icon">📖</span>오늘의 학습</button>
+      <button class="nav-btn" onclick="switchTab('translate', this)"><span class="icon">🔄</span>한→영 변환</button>
+      <button class="nav-btn" onclick="switchTab('bookmarks', this)"><span class="icon">⭐</span>단어장</button>
+      <button class="nav-btn" onclick="switchTab('manage', this)"><span class="icon">⚙️</span>관리</button>
+    </nav>
+  </div>
+
+  <script>
+    const PROXY_URL = "https://medidaily-proxy.hyungigemini.workers.dev";
+
+    const SAMPLE_DATA = [
+      {
+        id: "img1", category: "imaging", tag: "Chest X-ray",
+        en: "Pleural effusion", pron: "플루럴 이퓨전",
+        ko: "흉수 (흉막 삼출)",
+        exEn: "Chest PA shows blunting of the right costophrenic angle, suggesting pleural effusion.",
+        exKo: "흉부 X선에서 우측 늑골횡격막각 둔화가 관찰되며 흉수가 의심됩니다.",
+        tip: "X-ray 판독에서 'CP angle blunting'과 함께 가장 흔히 등장하는 표현입니다."
+      },
+      {
+        id: "img2", category: "imaging", tag: "심장초음파 (TTE)",
+        en: "Regional wall motion abnormality (RWMA)", pron: "리저널 월 모션 애브노멀리티",
+        ko: "국소 벽운동 이상",
+        exEn: "TTE revealed hypokinesia in the anterior wall, consistent with RWMA.",
+        exKo: "심장초음파에서 전벽의 운동저하가 확인되어 국소 벽운동 이상 소견을 보입니다.",
+        tip: "허혈성 심질환(심근경색 등) 평가 시 핵심 판독 지표입니다."
+      },
+      {
+        id: "term1", category: "term", tag: "의학용어",
+        en: "Hemodynamic instability", pron: "히모다이나믹 인스터빌리티",
+        ko: "혈역학적 불안정",
+        exEn: "Vasopressor infusion was started due to persistent hemodynamic instability.",
+        exKo: "지속적인 혈역학적 불안정으로 인해 승압제 투여를 시작했습니다.",
+        tip: "혈압 저하, 빈맥, 관류 저하가 동반될 때 포괄적으로 쓰는 임상 표현입니다."
+      },
+      {
+        id: "conv1", category: "conv", tag: "병원 회화",
+        en: "Take a deep breath and hold it for a moment.", pron: "테이크 어 딥 브레스 앤 홀드 잇 포 어 모먼트",
+        ko: "숨을 깊게 들이마시고 잠시 참아주세요.",
+        exEn: "We're going to take a chest X-ray now. Take a deep breath and hold it.",
+        exKo: "지금 흉부 엑스레이를 찍겠습니다. 숨을 깊게 들이마시고 참아주세요.",
+        tip: "X-ray 촬영이나 청진 시 외국인 환자에게 가장 자주 쓰는 안내 문장입니다."
+      }
+    ];
+
+    let speechRate = 1.0;
+    let currentCategory = "all";
+    let renderedStore = { cardsContainer: [], bookmarksContainer: [] };
+    let lastTranslation = null;
+
+    function isProxyConfigured() {
+      return PROXY_URL && PROXY_URL.startsWith("https://");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const today = new Date();
+      document.getElementById("todayDate").textContent = today.toLocaleDateString("ko-KR", { month: "short", day: "numeric", weekday: "short" });
+      updateStatusUI();
+
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          currentCategory = chip.dataset.cat;
+          loadCards(false);
+        });
+      });
+
+      loadCards(false);
+    });
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${currentCategory}`;
+    }
+
+    function updateStatusUI() {
+      const statusEl = document.getElementById("modeStatus");
+      statusEl.textContent = isProxyConfigured()
+        ? "🤖 AI 실시간 출제 연결됨"
+        : "📦 샘플 모드";
+      const history = JSON.parse(localStorage.getItem("seen_terms") || "[]");
+      document.getElementById("historyCountText").textContent = `지금까지 학습한 표현: ${history.length}개`; }  function setSpeed(rate) { speechRate = rate; document.getElementById("speedNormal").classList.toggle("active", rate === 1.0); document.getElementById("speedSlow").classList.toggle("active", rate === 0.75); }  function speak(text) { if (!("speechSynthesis" in window)) { alert("이 브라우저는 음성 듣기를 지원하지 않습니다."); return; } window.speechSynthesis.cancel(); const utter = new SpeechSynthesisUtterance(text); utter.lang = "en-US"; utter.rate = speechRate; window.speechSynthesis.speak(utter); }  function speakCard(targetId, idx, field) { const item = renderedStore[targetId]?.[idx]; if (item && item[field]) speak(item[field]); }  function switchTab(tabId, btn) { document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active")); document.getElementById(`tab-${tabId}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (tabId === "bookmarks") renderBookmarks();
+      if (tabId === "manage") updateStatusUI();
+    }
+
+    async function loadCards(forceNew) {
+      const cacheKey = "daily_cache_" + getTodayKey();
+      if (!forceNew) {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          renderCards(JSON.parse(cached), "cardsContainer");
+          return;
+        }
+      }
+      if (isProxyConfigured()) {
+        await fetchFromProxy(cacheKey);
+      } else {
+        pickFromSample(cacheKey);
+      }
+    }
+
+    function pickFromSample(cacheKey) {
+      const pool = currentCategory === "all"
+        ? SAMPLE_DATA
+        : SAMPLE_DATA.filter(item => item.category === currentCategory);
+      const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 2);
+      localStorage.setItem(cacheKey, JSON.stringify(picked));
+      renderCards(picked, "cardsContainer");
+    }
+
+    async function fetchFromProxy(cacheKey) {
+      const btn = document.getElementById("refreshBtn");
+      const container = document.getElementById("cardsContainer");
+      btn.disabled = true;
+      btn.textContent = "생성 중...";
+      container.innerHTML = `<div class="empty-msg">🤖 AI가 오늘의 의학 표현 2개를 선정하고 있습니다...</div>`;
+
+      const seen = JSON.parse(localStorage.getItem("seen_terms") || "[]").slice(-50);
+      const catInstruction = {
+        all: "1개는 임상 의학용어 또는 영상·심초음파(X-ray, TTE, CT, MRI) 판독 용어, 1개는 병원 실무 회화",
+        imaging: "2개 모두 X-ray, 심장초음파(TTE), CT, MRI 판독지에 실제로 자주 나오는 핵심 영문 소견 용어",
+        term: "2개 모두 내과·중환자실·병동 임상에서 자주 쓰이는 핵심 의학용어",
+        conv: "2개 모두 외국인 환자 응대, 검사 안내, 또는 의료진 간 인계에 쓰이는 실전 병원 회화"
+      }[currentCategory];
+
+      const prompt = `당신은 한국 대학병원 간호사와 의료진을 위한 실전 의학영어 튜터입니다.
+다음 조건으로 정확히 2개의 학습 카드를 JSON 배열로만 응답하세요. (마크다운 코드블록 없이 순수 JSON만 출력)
+- 구성: \${catInstruction}
+- 제외할 기존 학습 표현: \${seen.length ? seen.join(", ") : "없음"}
+- 각 객체 형식:
