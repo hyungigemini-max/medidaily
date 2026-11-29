@@ -4,449 +4,1085 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f4c81" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>MediDaily - 매일 의학영어</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>MediDaily - 의료진 의학영어 학습</title>
   <style>
     :root {
       --primary: #0f4c81;
-      --primary-light: #e8f1f8;
-      --accent: #0ea5a4;
+      --primary-light: #e8f1fa;
+      --accent: #00897b;
       --bg: #f4f6f9;
       --card: #ffffff;
       --text: #1e293b;
-      --muted: #64748b;
+      --subtext: #64748b;
       --border: #e2e8f0;
+      --danger: #dc2626;
       --star: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-    .app { width: 100%; max-width: 480px; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 76px; }
-    header { background: var(--primary); color: #fff; padding: 18px 20px 16px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(15,76,129,0.15); }
-    .header-top { display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.3px; }
-    .date-badge { font-size: 0.78rem; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 20px; }
-    .speed-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 0.8rem; color: #dbeafe; }
-    .speed-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 4px 10px; border-radius: 14px; font-size: 0.78rem; cursor: pointer; }
-    .speed-btn.active { background: #fff; color: var(--primary); font-weight: 700; }
-    main { padding: 16px; flex: 1; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip { flex-shrink: 0; padding: 7px 13px; border-radius: 20px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .action-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .status-text { font-size: 0.78rem; color: var(--muted); }
-    .btn-refresh { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
-    .btn-refresh:disabled { opacity: 0.6; cursor: wait; }
-    .card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); border: 1px solid var(--border); }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .tag { font-size: 0.74rem; font-weight: 700; padding: 4px 9px; border-radius: 6px; background: var(--primary-light); color: var(--primary); }
-    .tag.imaging { background: #ecfdf5; color: #047857; }
-    .tag.conv { background: #fef3c7; color: #b45309; }
-    .card-actions { display: flex; gap: 8px; }
-    .icon-btn { background: var(--bg); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
-    .icon-btn.starred { color: var(--star); background: #fef3c7; }
-    .en-title { font-size: 1.22rem; font-weight: 800; color: var(--text); line-height: 1.35; margin-bottom: 4px; }
-    .pronunciation { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; }
-    .ko-meaning { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
-    .example-box { background: #f8fafc; border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 0.88rem; line-height: 1.5; }
-    .example-en { color: var(--text); font-weight: 600; margin-bottom: 4px; }
-    .example-ko { color: var(--muted); font-size: 0.84rem; }
-    .tip-box { margin-top: 10px; font-size: 0.82rem; color: #475569; background: #f1f5f9; padding: 8px 10px; border-radius: 8px; line-height: 1.45; }
-    .play-ex-btn { margin-top: 8px; background: none; border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; color: var(--primary); font-weight: 600; cursor: pointer; }
-    .input-box { width: 100%; min-height: 92px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 0.95rem; resize: vertical; margin-bottom: 10px; background: #fff; }
-    .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
-    .btn-primary:disabled { opacity: 0.6; }
-    .trans-result { margin-top: 14px; }
-    .trans-block { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
-    .trans-label { font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .trans-text { font-size: 0.96rem; font-weight: 600; line-height: 1.5; color: var(--text); }
-    .setting-card { background: #fff; border-radius: 14px; padding: 16px; border: 1px solid var(--border); margin-bottom: 12px; }
-    .setting-card h3 { font-size: 0.95rem; margin-bottom: 8px; }
-    .setting-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.55; margin-bottom: 10px; }
-    .btn-outline { width: 100%; background: #fff; color: #dc2626; border: 1px solid #fecaca; padding: 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 20; }
-    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.74rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; }
-    .nav-btn span.icon { font-size: 1.25rem; }
-    .nav-btn.active { color: var(--primary); font-weight: 700; }
-    .empty-msg { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 0.9rem; line-height: 1.6; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f4c81 0%, #1967a8 100%);
+      color: white;
+      padding: 18px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.15);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px;
+      border-radius: 20px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .nav-tabs {
+      display: flex;
+      max-width: 640px;
+      margin: 12px auto 0;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      flex: 1;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.9);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Category Chips */
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--subtext);
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--subtext);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-outline:active {
+      background: #f1f5f9;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .star-btn {
+      border: none;
+      background: none;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #cbd5e1;
+      padding: 2px;
+    }
+
+    .star-btn.saved {
+      color: var(--star);
+    }
+
+    .term-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .term-en {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      word-break: keep-all;
+    }
+
+    .term-ko {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .tts-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tts-btn:active {
+      background: var(--primary-light);
+    }
+
+    .example-box {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 11px 12px;
+      border-left: 3px solid var(--accent);
+      margin-top: 8px;
+    }
+
+    .example-en {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .example-ko {
+      font-size: 0.85rem;
+      color: var(--subtext);
+    }
+
+    .tip-text {
+      margin-top: 9px;
+      font-size: 0.81rem;
+      color: #475569;
+      background: #fffbeb;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+
+    /* Translator Section */
+    .direction-switch {
+      display: flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dir-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 8px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--subtext);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dir-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .input-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .input-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mic-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--primary);
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mic-btn.recording {
+      background: #fef2f2;
+      border-color: var(--danger);
+      color: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      70% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      color: var(--text);
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .input-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-clear {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--subtext);
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .result-block {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .result-content {
+      font-size: 0.96rem;
+      color: var(--text);
+      font-weight: 600;
+      word-break: keep-all;
+    }
+
+    .keyword-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .keyword-pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .followup-item {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-left: 3px solid var(--primary);
+    }
+
+    .status-box {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--subtext);
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="header-top">
-        <h1>🩺 MediDaily</h1>
-        <span class="date-badge" id="todayDate"></span>
+  <header>
+    <div class="header-top">
+      <div class="app-title">🩺 MediDaily</div>
+      <div class="speed-control" title="음성 재생 속도">
+        <button class="speed-btn active" id="speed-1.0" onclick="setSpeechRate(1.0)">1.0x</button>
+        <button class="speed-btn" id="speed-0.75" onclick="setSpeechRate(0.75)">0.75x</button>
       </div>
-      <div class="speed-bar">
-        <span>원어민 발음 속도</span>
-        <div>
-          <button class="speed-btn active" id="speedNormal" onclick="setSpeed(1.0)">1.0x 보통</button>
-          <button class="speed-btn" id="speedSlow" onclick="setSpeed(0.75)">0.75x 천천히</button>
-        </div>
-      </div>
-    </header>
-
-    <main>
-      <section id="tab-today" class="tab-panel active">
-        <div class="chips" id="categoryChips">
-          <button class="chip active" data-cat="all">전체 (균형)</button>
-          <button class="chip" data-cat="imaging">영상·심초음파 판독</button>
-          <button class="chip" data-cat="term">의학용어</button>
-          <button class="chip" data-cat="conv">병원 회화</button>
-        </div>
-        <div class="action-row">
-          <span class="status-text" id="modeStatus">연결 확인 중...</span>
-          <button class="btn-refresh" id="refreshBtn" onclick="loadCards(true)">✨ 새 표현 2개 뽑기</button>
-        </div>
-        <div id="cardsContainer"></div>
-      </section>
-
-      <section id="tab-translate" class="tab-panel">
-        <div class="setting-card">
-          <h3>한→영 의료 통역·차팅 변환</h3>
-          <p>환자에게 설명할 말이나 영문 차팅·인계하고 싶은 우리말을 입력하면 환자용과 의료진용 영어로 동시에 변환합니다.</p>
-          <textarea id="koInput" class="input-box" placeholder="예: 숨을 깊게 들이마시고 5초간 참아주세요. / 좌심실 구혈률이 35%로 감소해 있습니다."></textarea>
-          <button class="btn-primary" id="translateBtn" onclick="translateKorean()">영어로 변환하기</button>
-        </div>
-        <div id="translateResult" class="trans-result"></div>
-      </section>
-
-      <section id="tab-bookmarks" class="tab-panel">
-        <div id="bookmarksContainer"></div>
-      </section>
-
-      <section id="tab-manage" class="tab-panel">
-        <div class="setting-card">
-          <h3>📊 내 학습 기록</h3>
-          <p id="historyCountText">지금까지 학습한 표현: 0개</p>
-          <p>이미 학습한 표현은 AI가 자동으로 제외하고 새로운 표현을 출제합니다.</p>
-          <button class="btn-outline" onclick="clearHistory()">중복 방지 기록 초기화</button>
-        </div>
-        <div class="setting-card">
-          <h3>📱 앱처럼 아이콘 추가하기</h3>
-          <p>스마트폰 브라우저(크롬·삼성 인터넷) 메뉴에서 <strong>현재 페이지 추가 → 홈 화면</strong>을 누르면 바탕화면에 앱 아이콘이 생성됩니다.</p>
-        </div>
-      </section>
-    </main>
-
-    <nav>
-      <button class="nav-btn active" onclick="switchTab('today', this)"><span class="icon">📖</span>오늘의 학습</button>
-      <button class="nav-btn" onclick="switchTab('translate', this)"><span class="icon">🔄</span>한→영 변환</button>
-      <button class="nav-btn" onclick="switchTab('bookmarks', this)"><span class="icon">⭐</span>단어장</button>
-      <button class="nav-btn" onclick="switchTab('manage', this)"><span class="icon">⚙️</span>관리</button>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="daily" onclick="switchTab('daily')">오늘의 학습</button>
+      <button class="nav-tab" data-tab="translate" onclick="switchTab('translate')">한↔영 변환</button>
+      <button class="nav-tab" data-tab="bookmarks" onclick="switchTab('bookmarks')">단어장 (<span id="bookmark-count">0</span>)</button>
     </nav>
-  </div>
+  </header>
+
+  <main>
+    <!-- 1. 오늘의 학습 -->
+    <section id="tab-daily" class="section active">
+      <div class="chip-row" id="category-chips">
+        <button class="chip active" data-cat="전체" onclick="selectCategory('전체')">전체</button>
+        <button class="chip" data-cat="영상·심초음파 판독" onclick="selectCategory('영상·심초음파 판독')">영상·심초음파 판독</button>
+        <button class="chip" data-cat="의학용어" onclick="selectCategory('의학용어')">의학용어</button>
+        <button class="chip" data-cat="병원 회화" onclick="selectCategory('병원 회화')">병원 회화</button>
+      </div>
+
+      <div class="toolbar">
+        <span id="daily-status-text">오늘의 추천 표현 2개</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-outline" onclick="loadDailyCards(true)">🔄 새 표현</button>
+          <button class="btn-outline" onclick="resetSeenHistory()">기록 초기화</button>
+        </div>
+      </div>
+
+      <div id="daily-container"></div>
+    </section>
+
+    <!-- 2. 한↔영 변환 -->
+    <section id="tab-translate" class="section">
+      <div class="direction-switch">
+        <button class="dir-btn active" id="dir-ko2en" onclick="setDirection('ko2en')">한국어 → 영어 (설명·차팅)</button>
+        <button class="dir-btn" id="dir-en2ko" onclick="setDirection('en2ko')">영어 → 한국어 (환자·판독)</button>
+      </div>
+
+      <div class="input-card">
+        <div class="input-header">
+          <span class="input-label" id="translate-input-label">환자에게 설명하거나 차팅할 우리말을 입력하세요</span>
+          <button class="mic-btn" id="mic-btn" style="display:none;" onclick="toggleSpeechRecognition()">🎤 영어로 말하기</button>
+        </div>
+        <textarea id="translate-input" placeholder="예: 숨이 많이 차시면 상체를 조금 세워드리고 산소 농도를 확인하겠습니다."></textarea>
+        <div class="input-actions">
+          <button class="btn-primary" id="translate-submit-btn" onclick="runTranslation()">변환하기</button>
+          <button class="btn-clear" onclick="clearTranslation()">지우기</button>
+        </div>
+      </div>
+
+      <div id="translate-result-container"></div>
+    </section>
+
+    <!-- 3. 단어장 -->
+    <section id="tab-bookmarks" class="section">
+      <div class="toolbar">
+        <span>저장한 핵심 표현 복습</span>
+        <button class="btn-outline" onclick="clearAllBookmarks()">전체 삭제</button>
+      </div>
+      <div id="bookmarks-container"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
 
   <script>
     const PROXY_URL = "https://medidaily-proxy.hyungigemini.workers.dev";
+    const STORAGE_KEYS = {
+      SEEN: "seen_terms",
+      BOOKMARKS: "bookmarks",
+      CACHE_PREFIX: "daily_cache_"
+    };
 
-    const SAMPLE_DATA = [
-      {
-        id: "img1", category: "imaging", tag: "Chest X-ray",
-        en: "Pleural effusion", pron: "플루럴 이퓨전",
-        ko: "흉수 (흉막 삼출)",
-        exEn: "Chest PA shows blunting of the right costophrenic angle, suggesting pleural effusion.",
-        exKo: "흉부 X선에서 우측 늑골횡격막각 둔화가 관찰되며 흉수가 의심됩니다.",
-        tip: "X-ray 판독에서 'CP angle blunting'과 함께 가장 흔히 등장하는 표현입니다."
-      },
-      {
-        id: "img2", category: "imaging", tag: "심장초음파 (TTE)",
-        en: "Regional wall motion abnormality (RWMA)", pron: "리저널 월 모션 애브노멀리티",
-        ko: "국소 벽운동 이상",
-        exEn: "TTE revealed hypokinesia in the anterior wall, consistent with RWMA.",
-        exKo: "심장초음파에서 전벽의 운동저하가 확인되어 국소 벽운동 이상 소견을 보입니다.",
-        tip: "허혈성 심질환(심근경색 등) 평가 시 핵심 판독 지표입니다."
-      },
-      {
-        id: "term1", category: "term", tag: "의학용어",
-        en: "Hemodynamic instability", pron: "히모다이나믹 인스터빌리티",
-        ko: "혈역학적 불안정",
-        exEn: "Vasopressor infusion was started due to persistent hemodynamic instability.",
-        exKo: "지속적인 혈역학적 불안정으로 인해 승압제 투여를 시작했습니다.",
-        tip: "혈압 저하, 빈맥, 관류 저하가 동반될 때 포괄적으로 쓰는 임상 표현입니다."
-      },
-      {
-        id: "conv1", category: "conv", tag: "병원 회화",
-        en: "Take a deep breath and hold it for a moment.", pron: "테이크 어 딥 브레스 앤 홀드 잇 포 어 모먼트",
-        ko: "숨을 깊게 들이마시고 잠시 참아주세요.",
-        exEn: "We're going to take a chest X-ray now. Take a deep breath and hold it.",
-        exKo: "지금 흉부 엑스레이를 찍겠습니다. 숨을 깊게 들이마시고 참아주세요.",
-        tip: "X-ray 촬영이나 청진 시 외국인 환자에게 가장 자주 쓰는 안내 문장입니다."
-      }
-    ];
-
+    let currentCategory = "전체";
     let speechRate = 1.0;
-    let currentCategory = "all";
-    let renderedStore = { cardsContainer: [], bookmarksContainer: [] };
-    let lastTranslation = null;
+    let translateDirection = "ko2en";
+    let recognition = null;
+    let isRecording = false;
 
-    function isProxyConfigured() {
-      return PROXY_URL && PROXY_URL.startsWith("https://");
-    }
-
+    // 초기화
     document.addEventListener("DOMContentLoaded", () => {
-      const today = new Date();
-      document.getElementById("todayDate").textContent = today.toLocaleDateString("ko-KR", { month: "short", day: "numeric", weekday: "short" });
-      updateStatusUI();
-
-      document.querySelectorAll(".chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-          chip.classList.add("active");
-          currentCategory = chip.dataset.cat;
-          loadCards(false);
-        });
-      });
-
-      loadCards(false);
+      updateBookmarkCount();
+      initSpeechRecognition();
+      loadDailyCards(false);
     });
 
-    function getTodayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${currentCategory}`;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
-    function updateStatusUI() {
-      const statusEl = document.getElementById("modeStatus");
-      statusEl.textContent = isProxyConfigured()
-        ? "🤖 AI 실시간 출제 연결됨"
-        : "📦 샘플 모드";
-      const history = JSON.parse(localStorage.getItem("seen_terms") || "[]");
-      document.getElementById("historyCountText").textContent = `지금까지 학습한 표현: ${history.length}개`;
-    }
-
-    function setSpeed(rate) {
+    function setSpeechRate(rate) {
       speechRate = rate;
-      document.getElementById("speedNormal").classList.toggle("active", rate === 1.0);
-      document.getElementById("speedSlow").classList.toggle("active", rate === 0.75);
+      document.getElementById("speed-1.0").classList.toggle("active", rate === 1.0);
+      document.getElementById("speed-0.75").classList.toggle("active", rate === 0.75);
+      showToast(`음성 속도 ${rate}x 설정됨`);
     }
 
-    function speak(text) {
+    function speakText(text) {
       if (!("speechSynthesis" in window)) {
-        alert("이 브라우저는 음성 듣기를 지원하지 않습니다.");
+        showToast("이 브라우저는 음성 재생을 지원하지 않습니다.");
         return;
       }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
-      utter.rate = speechRate;
-      window.speechSynthesis.speak(utter);
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = speechRate;
+      window.speechSynthesis.speak(utterance);
     }
 
-    function speakCard(targetId, idx, field) {
-      const item = renderedStore[targetId]?.[idx];
-      if (item && item[field]) speak(item[field]);
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("클립보드에 복사되었습니다.");
+      }).catch(() => {
+        showToast("복사에 실패했습니다.");
+      });
     }
 
-    function switchTab(tabId, btn) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.getElementById(`tab-${tabId}`).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (tabId === "bookmarks") renderBookmarks();
-      if (tabId === "manage") updateStatusUI();
-    }
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === `tab-${tabName}`);
+      });
 
-    async function loadCards(forceNew) {
-      const cacheKey = "daily_cache_" + getTodayKey();
-      if (!forceNew) {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) {
-          renderCards(JSON.parse(cached), "cardsContainer");
-          return;
-        }
-      }
-      if (isProxyConfigured()) {
-        await fetchFromProxy(cacheKey);
-      } else {
-        pickFromSample(cacheKey);
-      }
-    }
-
-    function pickFromSample(cacheKey) {
-      const pool = currentCategory === "all"
-        ? SAMPLE_DATA
-        : SAMPLE_DATA.filter(item => item.category === currentCategory);
-      const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 2);
-      localStorage.setItem(cacheKey, JSON.stringify(picked));
-      renderCards(picked, "cardsContainer");
-    }
-
-    async function fetchFromProxy(cacheKey) {
-      const btn = document.getElementById("refreshBtn");
-      const container = document.getElementById("cardsContainer");
-      btn.disabled = true;
-      btn.textContent = "생성 중...";
-      container.innerHTML = `<div class="empty-msg">🤖 AI가 오늘의 의학 표현 2개를 선정하고 있습니다...</div>`;
-
-      const seen = JSON.parse(localStorage.getItem("seen_terms") || "[]").slice(-50);
-      const catInstruction = {
-        all: "1개는 임상 의학용어 또는 영상·심초음파(X-ray, TTE, CT, MRI) 판독 용어, 1개는 병원 실무 회화",
-        imaging: "2개 모두 X-ray, 심장초음파(TTE), CT, MRI 판독지에 실제로 자주 나오는 핵심 영문 소견 용어",
-        term: "2개 모두 내과·중환자실·병동 임상에서 자주 쓰이는 핵심 의학용어",
-        conv: "2개 모두 외국인 환자 응대, 검사 안내, 또는 의료진 간 인계에 쓰이는 실전 병원 회화"
-      }[currentCategory];
-
-      const prompt = `당신은 한국 대학병원 간호사와 의료진을 위한 실전 의학영어 튜터입니다.
-다음 조건으로 정확히 2개의 학습 카드를 JSON 배열로만 응답하세요. (마크다운 코드블록 없이 순수 JSON만 출력)
-- 구성: ${catInstruction}
-- 제외할 기존 학습 표현: ${seen.length ? seen.join(", ") : "없음"}
-- 각 객체 형식:
-{"id":"고유문자열","category":"imaging 또는 term 또는 conv","tag":"세부카테고리(예: Chest X-ray, 심장초음파, 중환자실 회화)","en":"영어 표현","pron":"한글 발음 표기","ko":"정확한 한국어 뜻","exEn":"실제 임상/판독 영어 예문 1문장","exKo":"예문 한국어 해석","tip":"실무에서 유용한 1줄 팁"}`;
-
-      try {
-        const res = await fetch(PROXY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error.message || "서버 오류");
-
-        let rawText = data.candidates[0].content.parts[0].text.trim();
-        rawText = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-        const items = JSON.parse(rawText);
-
-        localStorage.setItem(cacheKey, JSON.stringify(items));
-        const updatedSeen = [...new Set([...seen, ...items.map(i => i.en)])];
-        localStorage.setItem("seen_terms", JSON.stringify(updatedSeen));
-        updateStatusUI();
-        renderCards(items, "cardsContainer");
-      } catch (err) {
-        container.innerHTML = `<div class="empty-msg">⚠️ AI 서버 연결 오류: ${err.message}<br><br>잠시 후 다시 시도해 주세요.</div>`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "✨ 새 표현 2개 뽑기";
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderCards(items, targetId) {
-      renderedStore[targetId] = items || [];
-      const container = document.getElementById(targetId);
-      if (!items || !items.length) {
-        container.innerHTML = `<div class="empty-msg">저장된 표현이 없습니다.<br>학습 카드의 ☆ 버튼을 눌러 단어장에 모아보세요.</div>`;
-        return;
-      }
-
-      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
-      container.innerHTML = items.map((item, idx) => {
-        const isStarred = bookmarks.some(b => b.en === item.en);
-        const tagClass = item.category === "imaging" ? "imaging" : (item.category === "conv" ? "conv" : "");
-        return `
-          <div class="card">
-            <div class="card-header">
-              <span class="tag ${tagClass}">${escapeHtml(item.tag)}</span>
-              <div class="card-actions">
-                <button class="icon-btn" title="발음 듣기" onclick="speakCard('${targetId}', ${idx}, 'en')">🔊</button>
-                <button class="icon-btn ${isStarred ? "starred" : ""}" title="단어장 저장" onclick="toggleBookmark('${targetId}', ${idx})">${isStarred ? "★" : "☆"}</button>
-              </div>
-            </div>
-            <div class="en-title">${escapeHtml(item.en)}</div>
-            <div class="pronunciation">[${escapeHtml(item.pron)}]</div>
-            <div class="ko-meaning">${escapeHtml(item.ko)}</div>
-            <div class="example-box">
-              <div class="example-en">${escapeHtml(item.exEn)}</div>
-              <div class="example-ko">${escapeHtml(item.exKo)}</div>
-              <button class="play-ex-btn" onclick="speakCard('${targetId}', ${idx}, 'exEn')">▶ 예문 듣기</button>
-            </div>
-            ${item.tip ? `<div class="tip-box">💡 ${escapeHtml(item.tip)}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function toggleBookmark(targetId, idx) {
-      const item = renderedStore[targetId]?.[idx];
-      if (!item) return;
-
-      let bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
-      const exists = bookmarks.some(b => b.en === item.en);
-      bookmarks = exists ? bookmarks.filter(b => b.en !== item.en) : [item, ...bookmarks];
-      localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
-
-      renderCards(renderedStore.cardsContainer, "cardsContainer");
-      if (document.getElementById("tab-bookmarks").classList.contains("active")) {
+      if (tabName === "bookmarks") {
         renderBookmarks();
       }
     }
 
-    function renderBookmarks() {
-      const bookmarks = JSON.parse(localStorage.getItem("bookmarks") || "[]");
-      renderCards(bookmarks, "bookmarksContainer");
+    // Worker API 호출 공통 함수
+    async function callProxyAI(prompt) {
+      const res = await fetch(PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error?.message || "서버 응답 오류가 발생했습니다.");
+      }
+
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = String(rawText).replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+      return JSON.parse(cleaned);
     }
 
-    async function translateKorean() {
-      const text = document.getElementById("koInput").value.trim();
-      const resultEl = document.getElementById("translateResult");
-      if (!text) {
-        alert("변환할 우리말을 입력해 주세요.");
+    // 1. 오늘의 학습 로직
+    function getTodayCacheKey(category) {
+      const d = new Date();
+      return `${STORAGE_KEYS.CACHE_PREFIX}${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${category}`;
+    }
+
+    function getSeenTerms() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.SEEN) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function addSeenTerms(terms) {
+      const existing = new Set(getSeenTerms());
+      terms.forEach(t => {
+        if (t.en) existing.add(t.en.toLowerCase());
+      });
+      localStorage.setItem(STORAGE_KEYS.SEEN, JSON.stringify(Array.from(existing).slice(-300)));
+    }
+
+    function resetSeenHistory() {
+      localStorage.removeItem(STORAGE_KEYS.SEEN);
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith(STORAGE_KEYS.CACHE_PREFIX)) localStorage.removeItem(k);
+      });
+      showToast("출제 이력이 초기화되었습니다.");
+      loadDailyCards(true);
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll("#category-chips .chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.cat === cat);
+      });
+      loadDailyCards(false);
+    }
+
+    async function loadDailyCards(forceRefresh = false) {
+      const container = document.getElementById("daily-container");
+      const cacheKey = getTodayCacheKey(currentCategory);
+
+      if (!forceRefresh) {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          try {
+            const items = JSON.parse(cached);
+            renderCards(items, container);
+            return;
+          } catch {}
+        }
+      }
+
+      container.innerHTML = `<div class="status-box"><div class="spinner"></div>임상 영어 표현을 불러오는 중입니다...</div>`;
+
+      const seenList = getSeenTerms().slice(-40).join(", ");
+      const categoryGuide = {
+        "전체": "영상·심초음파 판독(X-ray, TTE, CT, MRI), 필수 의학용어, 병원 간호·진료 회화 중 실무 활용도가 높은 항목을 골고루 선택",
+        "영상·심초음파 판독": "Chest X-ray, 심초음파(TTE/TEE), Brain/Chest CT, MRI 판독지에서 자주 쓰이는 핵심 영문 소견 표현",
+        "의학용어": "중환자실 및 병동 간호사·의료진이 차팅과 인계에서 자주 쓰는 핵심 의학용어 및 약어 포함 표현",
+        "병원 회화": "외국인 환자 응대, 통증·호흡곤란 사정, 시술·투약 안내 시 바로 쓰는 자연스러운 병원 실무 회화"
+      }[currentCategory];
+
+      const prompt = `당신은 한국 의료진을 위한 의학영어 튜터입니다.
+카테고리: [${currentCategory}] (${categoryGuide})
+조건:
+1. 실무에서 유용한 영어 표현 또는 판독 문구 2개를 선정하세요.
+2. 이미 학습한 다음 항목은 제외하세요: [${seenList}]
+3. 반드시 아래 JSON 배열 형식으로만 응답하세요 (마크다운이나 부가 설명 금지):
+[
+  {
+    "category": "${currentCategory === "전체" ? "의학용어 또는 영상판독 또는 병원회화" : currentCategory}",
+    "en": "핵심 영어 표현 또는 판독 문구",
+    "ko": "자연스러운 한국어 뜻",
+    "example_en": "실제 임상 차팅 또는 대화 예문 (영어)",
+    "example_ko": "예문의 한국어 해석",
+    "tip": "현장 활용 팁이나 약어 설명 (1문장)"
+  }
+]`;
+
+      try {
+        const items = await callProxyAI(prompt);
+        if (!Array.isArray(items) || items.length === 0) {
+          throw new Error("유효한 학습 데이터를 받지 못했습니다.");
+        }
+        localStorage.setItem(cacheKey, JSON.stringify(items));
+        addSeenTerms(items);
+        renderCards(items, container);
+      } catch (err) {
+        container.innerHTML = `<div class="status-box">불러오기 실패: ${err.message}<br><br><button class="btn-outline" onclick="loadDailyCards(true)">다시 시도</button></div>`;
+      }
+    }
+
+    function getBookmarks() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function updateBookmarkCount() {
+      document.getElementById("bookmark-count").textContent = getBookmarks().length;
+    }
+
+    function isBookmarked(enText) {
+      return getBookmarks().some(b => b.en === enText);
+    }
+
+    function toggleBookmark(item) {
+      let bookmarks = getBookmarks();
+      const idx = bookmarks.findIndex(b => b.en === item.en);
+      if (idx >= 0) {
+        bookmarks.splice(idx, 1);
+        showToast("단어장에서 삭제되었습니다.");
+      } else {
+        bookmarks.unshift(item);
+        showToast("단어장에 저장되었습니다 ★");
+      }
+      localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(bookmarks));
+      updateBookmarkCount();
+
+      // 현재 화면 상태 갱신
+      if (document.getElementById("tab-daily").classList.contains("active")) {
+        const cached = localStorage.getItem(getTodayCacheKey(currentCategory));
+        if (cached) renderCards(JSON.parse(cached), document.getElementById("daily-container"));
+      } else if (document.getElementById("tab-bookmarks").classList.contains("active")) {
+        renderBookmarks();
+      }
+    }
+
+    function clearAllBookmarks() {
+      if (getBookmarks().length === 0) return;
+      if (confirm("저장된 단어를 모두 삭제할까요?")) {
+        localStorage.removeItem(STORAGE_KEYS.BOOKMARKS);
+        updateBookmarkCount();
+        renderBookmarks();
+        showToast("단어장이 비워졌습니다.");
+      }
+    }
+
+    function renderCards(items, container) {
+      if (!items || items.length === 0) {
+        container.innerHTML = `<div class="status-box">표시할 항목이 없습니다.</div>`;
         return;
       }
 
-      const btn = document.getElementById("translateBtn");
-      btn.disabled = true;
-      btn.textContent = "변환 중...";
-      resultEl.innerHTML = `<div class="empty-msg">🤖 의료 상황에 맞는 영어로 변환 중입니다...</div>`;
-
-      const prompt = `다음 한국어 의료 문장/용어를 영어로 변환해 순수 JSON 객체로만 답하세요 (코드블록 없이).
-입력: "${text}"
-형식:
-{"patient":"환자가 이해하기 쉬운 자연스러운 구어체 영어","clinical":"의료진 간 인계·영문 차팅용 전문 의학 영어","keywords":"핵심 의학 영단어 2~3개와 뜻"}`;
-
-      try {
-        const res = await fetch(PROXY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error.message || "서버 오류");
-
-        let raw = data.candidates[0].content.parts[0].text.trim();
-        raw = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-        lastTranslation = JSON.parse(raw);
-
-        resultEl.innerHTML = `
-          <div class="trans-block">
-            <div class="trans-label"><span>👤 환자 설명용 (쉬운 영어)</span><button class="icon-btn" onclick="speak(lastTranslation.patient)">🔊</button></div>
-            <div class="trans-text">${escapeHtml(lastTranslation.patient)}</div>
+      container.innerHTML = "";
+      items.forEach(item => {
+        const saved = isBookmarked(item.en);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <span class="badge">${escapeHtml(item.category || currentCategory)}</span>
+            <button class="star-btn ${saved ? "saved" : ""}" title="단어장 저장">${saved ? "★" : "☆"}</button>
           </div>
-          <div class="trans-block">
-            <div class="trans-label"><span>🩺 의료진·차팅용 (전문 영어)</span><button class="icon-btn" onclick="speak(lastTranslation.clinical)">🔊</button></div>
-            <div class="trans-text">${escapeHtml(lastTranslation.clinical)}</div>
+          <div class="term-row">
+            <div class="term-en">${escapeHtml(item.en)}</div>
+            <button class="tts-btn" onclick="speakText(${JSON.stringify(item.en)})">🔊 듣기</button>
           </div>
-          <div class="trans-block">
-            <div class="trans-label"><span>🔑 핵심 의학 키워드</span></div>
-            <div class="trans-text" style="font-size:0.88rem; color:#475569;">${escapeHtml(lastTranslation.keywords)}</div>
+          <div class="term-ko">${escapeHtml(item.ko)}</div>
+          <div class="example-box">
+            <div class="term-row">
+              <div class="example-en">${escapeHtml(item.example_en)}</div>
+              <button class="tts-btn" onclick="speakText(${JSON.stringify(item.example_en)})">🔊 예문</button>
+            </div>
+            <div class="example-ko">${escapeHtml(item.example_ko)}</div>
           </div>
+          ${item.tip ? `<div class="tip-text">💡 ${escapeHtml(item.tip)}</div>` : ""}
         `;
-      } catch (err) {
-        resultEl.innerHTML = `<div class="empty-msg">⚠️ 변환 오류: ${escapeHtml(err.message)}</div>`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "영어로 변환하기";
+        card.querySelector(".star-btn").addEventListener("click", () => toggleBookmark(item));
+        container.appendChild(card);
+      });
+    }
+
+    function renderBookmarks() {
+      const container = document.getElementById("bookmarks-container");
+      const bookmarks = getBookmarks();
+      if (bookmarks.length === 0) {
+        container.innerHTML = `<div class="status-box">아직 저장한 표현이 없습니다.<br>오늘의 학습 카드 우측 상단 별표(☆)를 눌러 저장해 보세요.</div>`;
+        return;
+      }
+      renderCards(bookmarks, container);
+    }
+
+    // 2. 한↔영 변환 및 음성 인식(Web Speech API)
+    function setDirection(dir) {
+      translateDirection = dir;
+      if (isRecording && recognition) {
+        recognition.stop();
+      }
+
+      document.getElementById("dir-ko2en").classList.toggle("active", dir === "ko2en");
+      document.getElementById("dir-en2ko").classList.toggle("active", dir === "en2ko");
+
+      const label = document.getElementById("translate-input-label");
+      const micBtn = document.getElementById("mic-btn");
+      const textarea = document.getElementById("translate-input");
+
+      if (dir === "ko2en") {
+        label.textContent = "환자에게 설명하거나 차팅할 우리말을 입력하세요";
+        micBtn.style.display = "none";
+        textarea.placeholder = "예: 숨이 많이 차시면 상체를 조금 세워드리고 산소 농도를 확인하겠습니다.";
+      } else {
+        label.textContent = "환자의 영어 말이나 영문 판독 문구를 입력·녹음하세요";
+        micBtn.style.display = "inline-flex";
+        textarea.placeholder = "마이크 버튼을 눌러 환자 음성을 받아적거나 영어 문장을 입력하세요.\n예: I feel sharp chest pain when I take a deep breath.";
+      }
+
+      document.getElementById("translate-result-container").innerHTML = "";
+    }
+
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const micBtn = document.getElementById("mic-btn");
+
+      if (!SpeechRecognition) {
+        micBtn.onclick = () => showToast("이 브라우저는 음성 인식을 지원하지 않습니다. 키보드 마이크를 이용해 주세요.");
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.continuous = false;
+      recognition.interimResults = true;
+
+      let baseText = "";
+
+      recognition.onstart = () => {
+        isRecording = true;
+        baseText = document.getElementById("translate-input").value.trim();
+        micBtn.classList.add("recording");
+        micBtn.textContent = "⏹ 듣는 중... (터치 시 종료)";
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        let finalTranscript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interim += transcript;
+          }
+        }
+        const combined = [baseText, finalTranscript || interim].filter(Boolean).join(" ");
+        document.getElementById("translate-input").value = combined;
+        if (finalTranscript) {
+          baseText = [baseText, finalTranscript].filter(Boolean).join(" ");
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+        micBtn.textContent = "🎤 영어로 말하기";
+        if (event.error === "not-allowed") {
+          showToast("마이크 권한을 허용해 주세요.");
+        } else if (event.error !== "aborted") {
+          showToast("음성이 인식되지 않았습니다. 다시 시도해 주세요.");
+        }
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove("recording");
+        micBtn.textContent = "🎤 영어로 말하기";
+      };
+    }
+
+    function toggleSpeechRecognition() {
+      if (!recognition) return;
+      if (isRecording) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (e) {
+          recognition.stop();
+        }
       }
     }
 
-    function clearHistory() {
-      localStorage.removeItem("seen_terms");
-      Object.keys(localStorage).forEach(k => {
-        if (k.startsWith("daily_cache_")) localStorage.removeItem(k);
-      });
-      updateStatusUI();
-      alert("학습 기록이 초기화되었습니다.");
+    function clearTranslation() {
+      if (isRecording && recognition) recognition.stop();
+      document.getElementById("translate-input").value = "";
+      document.getElementById("translate-result-container").innerHTML = "";
+    }
+
+    async function runTranslation() {
+      const input = document.getElementById("translate-input").value.trim();
+      if (!input) {
+        showToast("번역할 내용을 먼저 입력해 주세요.");
+        return;
+      }
+
+      if (isRecording && recognition) recognition.stop();
+
+      const btn = document.getElementById("translate-submit-btn");
+      const container = document.getElementById("translate-result-container");
+      btn.disabled = true;
+      container.innerHTML = `<div class="status-box"><div class="spinner"></div>임상 맥락에 맞게 변환 중입니다...</div>`;
+
+      try {
+        if (translateDirection === "ko2en") {
+          const prompt = `당신은 한국 대학병원 임상 의학영어 전문가입니다.
+다음 한국어 문장을 의료 현장에 맞게 변환해 주세요: "${input}"
+반드시 아래 JSON 객체 형식으로만 응답하세요 (마크다운 금지):
+{
+  "patient_en": "외국인 환자에게 직접 말할 때 쓰는 쉽고 친절한 영어 표현",
+  "charting_en": "의무기록(EMR) 차팅이나 의료진 간 인계에 쓰는 전문 의학영어 표현",
+  "keywords": ["핵심 의학용어1 (한글뜻)", "핵심 의학용어2 (한글뜻)", "핵심 의학용어3 (한글뜻)"]
+}`;
+          const res = await callProxyAI(prompt);
+          container.innerHTML = `
+            <div class="result-block">
+              <div class="result-title">
+                <span>🗣️ 환자 설명용 (쉬운 영어)</span>
+                <div style="display:flex; gap:5px;">
+                  <button class="tts-btn" onclick="speakText(${JSON.stringify(res.patient_en || "")})">🔊 듣기</button>
+                  <button class="tts-btn" onclick="copyText(${JSON.stringify(res.patient_en || "")})">복사</button>
+                </div>
+              </div>
+              <div class="result-content">${escapeHtml(res.patient_en || "")}</div>
+            </div>
+
+            <div class="result-block">
+              <div class="result-title">
+                <span>📋 의료진·차팅용 (전문 영어)</span>
+                <div style="display:flex; gap:5px;">
+                  <button class="tts-btn" onclick="speakText(${JSON.stringify(res.charting_en || "")})">🔊 듣기</button>
+                  <button class="tts-btn" onclick="copyText(${JSON.stringify(res.charting_en || "")})">복사</button>
+                </div>
+              </div>
+              <div class="result-content">${escapeHtml(res.charting_en || "")}</div>
+            </div>
+
+            <div class="result-block">
+              <div class="result-title"><span>🔑 핵심 키워드</span></div>
+              <div class="keyword-list">
+                ${(res.keywords || []).map(k => `<span class="keyword-pill">${escapeHtml(k)}</span>`).join("")}
+              </div>
+            </div>
+          `;
+        } else {
+          const prompt = `당신은 한국 대학병원 임상 의학영어 전문가입니다.
+환자의 영어 발화 또는 영문 영상·진료 소견을 분석해 주세요: "${input}"
+반드시 아래 JSON 객체 형식으로만 응답하세요 (마크다운 금지):
+{
+  "korean_meaning": "자연스럽고 정확한 한국어 해석",
+  "medical_terms": ["포함된 의학용어/약어 또는 증상 표현 풀이1", "풀이2"],
+  "followups": [
+    {
+      "en": "의료진이 환자에게 바로 이어서 물어볼 수 있는 핵심 확인 질문 (영어)",
+      "ko": "질문의 한국어 뜻"
+    },
+    {
+      "en": "두 번째 추천 확인 질문 (영어)",
+      "ko": "질문의 한국어 뜻"
+    }
+  ]
+}`;
+          const res = await callProxyAI(prompt);
+          container.innerHTML = `
+            <div class="result-block">
+              <div class="result-title">
+                <span>🇰🇷 한국어 해석</span>
+                <button class="tts-btn" onclick="copyText(${JSON.stringify(res.korean_meaning || "")})">복사</button>
+              </div>
+              <div class="result-content">${escapeHtml(res.korean_meaning || "")}</div>
+            </div>
+
+            <div class="result-block">
+              <div class="result-title"><span>🩺 핵심 의학 용어·증상 풀이</span></div>
+              <div class="keyword-list">
+                ${(res.medical_terms || []).map(t => `<span class="keyword-pill">${escapeHtml(t)}</span>`).join("")}
+              </div>
+            </div>
+
+            <div class="result-block">
+              <div class="result-title"><span>💬 바로 이어서 물어볼 추천 질문</span></div>
+              ${(res.followups || []).map(f => `
+                <div class="followup-item">
+                  <div class="term-row">
+                    <div class="example-en">${escapeHtml(f.en || "")}</div>
+                    <button class="tts-btn" onclick="speakText(${JSON.stringify(f.en || "")})">🔊 질문하기</button>
+                  </div>
+                  <div class="example-ko">${escapeHtml(f.ko || "")}</div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="status-box">변환 실패: ${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
   </script>
 </body>
