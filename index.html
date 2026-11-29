@@ -321,6 +321,14 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
 
+    .dir-panel {
+      display: none;
+    }
+
+    .dir-panel.active {
+      display: block;
+    }
+
     .input-card {
       background: #ffffff;
       border-radius: 14px;
@@ -405,6 +413,10 @@
       font-size: 0.93rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-primary.accent {
+      background: var(--accent);
     }
 
     .btn-primary:disabled {
@@ -557,19 +569,37 @@
         <button class="dir-btn" id="dir-en2ko" onclick="setDirection('en2ko')">영어 → 한국어 (환자·판독)</button>
       </div>
 
-      <div class="input-card">
-        <div class="input-header">
-          <span class="input-label" id="translate-input-label">환자에게 설명하거나 차팅할 우리말을 입력하세요</span>
-          <button class="mic-btn" id="mic-btn" onclick="toggleSpeechRecognition()">🎤 한국어로 말하기</button>
+      <!-- 독립 패널 1: 한국어 -> 영어 전용 공간 -->
+      <div id="panel-ko2en" class="dir-panel active">
+        <div class="input-card">
+          <div class="input-header">
+            <span class="input-label">환자에게 설명하거나 차팅할 우리말</span>
+            <button class="mic-btn" id="mic-btn-ko2en" onclick="toggleSpeechRecognition('ko2en')">🎤 한국어로 말하기</button>
+          </div>
+          <textarea id="input-ko2en" placeholder="마이크로 말하거나 직접 입력하세요.&#10;예: 숨이 많이 차시면 상체를 조금 세워드리고 산소 농도를 확인하겠습니다."></textarea>
+          <div class="input-actions">
+            <button class="btn-primary" id="submit-ko2en" onclick="runKoToEn()">영어로 변환하기</button>
+            <button class="btn-clear" onclick="clearPanel('ko2en')">지우기</button>
+          </div>
         </div>
-        <textarea id="translate-input" placeholder="마이크로 말하거나 직접 입력하세요.&#10;예: 숨이 많이 차시면 상체를 조금 세워드리고 산소 농도를 확인하겠습니다."></textarea>
-        <div class="input-actions">
-          <button class="btn-primary" id="translate-submit-btn" onclick="runTranslation()">변환하기</button>
-          <button class="btn-clear" onclick="clearTranslation()">지우기</button>
-        </div>
+        <div id="result-ko2en"></div>
       </div>
 
-      <div id="translate-result-container"></div>
+      <!-- 독립 패널 2: 영어 -> 한국어 전용 공간 -->
+      <div id="panel-en2ko" class="dir-panel">
+        <div class="input-card">
+          <div class="input-header">
+            <span class="input-label">환자의 영어 말이나 영문 판독 문구</span>
+            <button class="mic-btn" id="mic-btn-en2ko" onclick="toggleSpeechRecognition('en2ko')">🎤 영어로 말하기</button>
+          </div>
+          <textarea id="input-en2ko" placeholder="마이크 버튼을 눌러 환자 음성을 받아적거나 영어를 입력하세요.&#10;예: I feel sharp chest pain when I take a deep breath."></textarea>
+          <div class="input-actions">
+            <button class="btn-primary accent" id="submit-en2ko" onclick="runEnToKo()">한국어로 해석하기</button>
+            <button class="btn-clear" onclick="clearPanel('en2ko')">지우기</button>
+          </div>
+        </div>
+        <div id="result-en2ko"></div>
+      </div>
     </section>
 
     <section id="tab-bookmarks" class="section">
@@ -593,9 +623,9 @@
 
     let currentCategory = "전체";
     let speechRate = 1.0;
-    let translateDirection = "ko2en";
     let recognition = null;
     let isRecording = false;
+    let recordingTarget = null;
     let currentUtterance = null;
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -879,12 +909,8 @@
       renderCards(bookmarks, container);
     }
 
-    function getMicIdleLabel() {
-      return translateDirection === "ko2en" ? "🎤 한국어로 말하기" : "🎤 영어로 말하기";
-    }
-
+    // 독립 패널 전환 (한->영 창과 영->한 창 완전히 분리)
     function setDirection(dir) {
-      translateDirection = dir;
       if (isRecording && recognition) {
         recognition.stop();
       }
@@ -892,29 +918,26 @@
       document.getElementById("dir-ko2en").classList.toggle("active", dir === "ko2en");
       document.getElementById("dir-en2ko").classList.toggle("active", dir === "en2ko");
 
-      const label = document.getElementById("translate-input-label");
-      const micBtn = document.getElementById("mic-btn");
-      const textarea = document.getElementById("translate-input");
+      document.getElementById("panel-ko2en").classList.toggle("active", dir === "ko2en");
+      document.getElementById("panel-en2ko").classList.toggle("active", dir === "en2ko");
+    }
 
-      micBtn.textContent = getMicIdleLabel();
-
-      if (dir === "ko2en") {
-        label.textContent = "환자에게 설명하거나 차팅할 우리말을 입력하세요";
-        textarea.placeholder = "마이크로 말하거나 직접 입력하세요.\n예: 숨이 많이 차시면 상체를 조금 세워드리고 산소 농도를 확인하겠습니다.";
-      } else {
-        label.textContent = "환자의 영어 말이나 영문 판독 문구를 입력·녹음하세요";
-        textarea.placeholder = "마이크 버튼을 눌러 환자 음성을 받아적거나 영어 문장을 입력하세요.\n예: I feel sharp chest pain when I take a deep breath.";
-      }
-
-      document.getElementById("translate-result-container").innerHTML = "";
+    function resetMicButtons() {
+      const btnKo = document.getElementById("mic-btn-ko2en");
+      const btnEn = document.getElementById("mic-btn-en2ko");
+      btnKo.classList.remove("recording");
+      btnKo.textContent = "🎤 한국어로 말하기";
+      btnEn.classList.remove("recording");
+      btnEn.textContent = "🎤 영어로 말하기";
     }
 
     function initSpeechRecognition() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const micBtn = document.getElementById("mic-btn");
 
       if (!SpeechRecognition) {
-        micBtn.onclick = () => showToast("이 브라우저는 음성 인식을 지원하지 않습니다. 키보드 마이크를 이용해 주세요.");
+        const noSupport = () => showToast("이 브라우저는 음성 인식을 지원하지 않습니다. 키보드 마이크를 이용해 주세요.");
+        document.getElementById("mic-btn-ko2en").onclick = noSupport;
+        document.getElementById("mic-btn-en2ko").onclick = noSupport;
         return;
       }
 
@@ -926,12 +949,16 @@
 
       recognition.onstart = () => {
         isRecording = true;
-        baseText = document.getElementById("translate-input").value.trim();
-        micBtn.classList.add("recording");
-        micBtn.textContent = "⏹ 듣는 중... (터치 시 종료)";
+        const targetInput = document.getElementById("input-" + recordingTarget);
+        const targetBtn = document.getElementById("mic-btn-" + recordingTarget);
+        baseText = targetInput.value.trim();
+        targetBtn.classList.add("recording");
+        targetBtn.textContent = "⏹ 듣는 중... (터치 시 종료)";
       };
 
       recognition.onresult = (event) => {
+        if (!recordingTarget) return;
+        const targetInput = document.getElementById("input-" + recordingTarget);
         let interim = "";
         let finalTranscript = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -943,7 +970,7 @@
           }
         }
         const combined = [baseText, finalTranscript || interim].filter(Boolean).join(" ");
-        document.getElementById("translate-input").value = combined;
+        targetInput.value = combined;
         if (finalTranscript) {
           baseText = [baseText, finalTranscript].filter(Boolean).join(" ");
         }
@@ -951,8 +978,8 @@
 
       recognition.onerror = (event) => {
         isRecording = false;
-        micBtn.classList.remove("recording");
-        micBtn.textContent = getMicIdleLabel();
+        recordingTarget = null;
+        resetMicButtons();
         if (event.error === "not-allowed") {
           showToast("마이크 권한을 허용해 주세요.");
         } else if (event.error !== "aborted") {
@@ -962,18 +989,19 @@
 
       recognition.onend = () => {
         isRecording = false;
-        micBtn.classList.remove("recording");
-        micBtn.textContent = getMicIdleLabel();
+        recordingTarget = null;
+        resetMicButtons();
       };
     }
 
-    function toggleSpeechRecognition() {
+    function toggleSpeechRecognition(targetDir) {
       if (!recognition) return;
       if (isRecording) {
         recognition.stop();
       } else {
         try {
-          recognition.lang = translateDirection === "ko2en" ? "ko-KR" : "en-US";
+          recordingTarget = targetDir;
+          recognition.lang = targetDir === "ko2en" ? "ko-KR" : "en-US";
           recognition.start();
         } catch (e) {
           recognition.stop();
@@ -981,124 +1009,145 @@
       }
     }
 
-    function clearTranslation() {
+    function clearPanel(targetDir) {
       if (isRecording && recognition) recognition.stop();
-      document.getElementById("translate-input").value = "";
-      document.getElementById("translate-result-container").innerHTML = "";
+      document.getElementById("input-" + targetDir).value = "";
+      document.getElementById("result-" + targetDir).innerHTML = "";
     }
 
-    async function runTranslation() {
-      const input = document.getElementById("translate-input").value.trim();
+    // 1) 한국어 -> 영어 전용 변환 함수
+    async function runKoToEn() {
+      const input = document.getElementById("input-ko2en").value.trim();
       if (!input) {
-        showToast("번역할 내용을 먼저 입력해 주세요.");
+        showToast("번역할 우리말을 먼저 입력해 주세요.");
         return;
       }
 
       if (isRecording && recognition) recognition.stop();
 
-      const btn = document.getElementById("translate-submit-btn");
-      const container = document.getElementById("translate-result-container");
+      const btn = document.getElementById("submit-ko2en");
+      const container = document.getElementById("result-ko2en");
       btn.disabled = true;
-      container.innerHTML = '<div class="status-box"><div class="spinner"></div>임상 맥락에 맞게 변환 중입니다...</div>';
+      container.innerHTML = '<div class="status-box"><div class="spinner"></div>임상 영어 표현으로 변환 중입니다...</div>';
 
       try {
-        if (translateDirection === "ko2en") {
-          const prompt = [
-            "당신은 한국 대학병원 임상 의학영어 전문가입니다.",
-            '다음 한국어 문장을 의료 현장에 맞게 변환해 주세요: "' + input + '"',
-            "반드시 아래 JSON 객체 형식으로만 응답하세요 (마크다운 금지):",
-            "{",
-            '  "patient_en": "외국인 환자에게 직접 말할 때 쓰는 쉽고 친절한 영어 표현",',
-            '  "charting_en": "의무기록(EMR) 차팅이나 의료진 간 인계에 쓰는 전문 의학영어 표현",',
-            '  "keywords": ["핵심 의학용어1 (한글뜻)", "핵심 의학용어2 (한글뜻)", "핵심 의학용어3 (한글뜻)"]',
-            "}"
-          ].join("\n");
+        const prompt = [
+          "당신은 한국 대학병원 임상 의학영어 전문가입니다.",
+          '다음 한국어 문장을 의료 현장에 맞게 변환해 주세요: "' + input + '"',
+          "반드시 아래 JSON 객체 형식으로만 응답하세요 (마크다운 금지):",
+          "{",
+          '  "patient_en": "외국인 환자에게 직접 말할 때 쓰는 쉽고 친절한 영어 표현",',
+          '  "charting_en": "의무기록(EMR) 차팅이나 의료진 간 인계에 쓰는 전문 의학영어 표현",',
+          '  "keywords": ["핵심 의학용어1 (한글뜻)", "핵심 의학용어2 (한글뜻)", "핵심 의학용어3 (한글뜻)"]',
+          "}"
+        ].join("\n");
 
-          const res = await callProxyAI(prompt);
-          container.innerHTML =
-            '<div class="result-block">' +
-              '<div class="result-title">' +
-                '<span>🗣️ 환자 설명용 (쉬운 영어)</span>' +
-                '<div style="display:flex; gap:5px;">' +
-                  '<button class="tts-btn" id="btn-speak-patient">🔊 듣기</button>' +
-                  '<button class="tts-btn" id="btn-copy-patient">복사</button>' +
-                '</div>' +
-              '</div>' +
-              '<div class="result-content">' + escapeHtml(res.patient_en || "") + '</div>' +
-            '</div>' +
-            '<div class="result-block">' +
-              '<div class="result-title">' +
-                '<span>📋 의료진·차팅용 (전문 영어)</span>' +
-                '<div style="display:flex; gap:5px;">' +
-                  '<button class="tts-btn" id="btn-speak-charting">🔊 듣기</button>' +
-                  '<button class="tts-btn" id="btn-copy-charting">복사</button>' +
-                '</div>' +
-              '</div>' +
-              '<div class="result-content">' + escapeHtml(res.charting_en || "") + '</div>' +
-            '</div>' +
-            '<div class="result-block">' +
-              '<div class="result-title"><span>🔑 핵심 키워드</span></div>' +
-              '<div class="keyword-list">' +
-                (res.keywords || []).map(k => '<span class="keyword-pill">' + escapeHtml(k) + '</span>').join("") +
-              '</div>' +
-            '</div>';
-
-          document.getElementById("btn-speak-patient").addEventListener("click", () => speakText(res.patient_en || ""));
-          document.getElementById("btn-copy-patient").addEventListener("click", () => copyText(res.patient_en || ""));
-          document.getElementById("btn-speak-charting").addEventListener("click", () => speakText(res.charting_en || ""));
-          document.getElementById("btn-copy-charting").addEventListener("click", () => copyText(res.charting_en || ""));
-        } else {
-          const prompt = [
-            "당신은 한국 대학병원 임상 의학영어 전문가입니다.",
-            '환자의 영어 발화 또는 영문 영상·진료 소견을 분석해 주세요: "' + input + '"',
-            "반드시 아래 JSON 객체 형식으로만 응답하세요 (마크다운 금지):",
-            "{",
-            '  "korean_meaning": "자연스럽고 정확한 한국어 해석",',
-            '  "medical_terms": ["포함된 의학용어/약어 또는 증상 표현 풀이1", "풀이2"],',
-            '  "followups": [',
-            '    { "en": "의료진이 환자에게 바로 이어서 물어볼 수 있는 핵심 확인 질문 (영어)", "ko": "질문의 한국어 뜻" },',
-            '    { "en": "두 번째 추천 확인 질문 (영어)", "ko": "질문의 한국어 뜻" }',
-            "  ]",
-            "}"
-          ].join("\n");
-
-          const res = await callProxyAI(prompt);
-          container.innerHTML =
-            '<div class="result-block">' +
-              '<div class="result-title">' +
-                '<span>🇰🇷 한국어 해석</span>' +
-                '<button class="tts-btn" id="btn-copy-ko">복사</button>' +
-              '</div>' +
-              '<div class="result-content">' + escapeHtml(res.korean_meaning || "") + '</div>' +
-            '</div>' +
-            '<div class="result-block">' +
-              '<div class="result-title"><span>🩺 핵심 의학 용어·증상 풀이</span></div>' +
-              '<div class="keyword-list">' +
-                (res.medical_terms || []).map(t => '<span class="keyword-pill">' + escapeHtml(t) + '</span>').join("") +
+        const res = await callProxyAI(prompt);
+        container.innerHTML =
+          '<div class="result-block">' +
+            '<div class="result-title">' +
+              '<span>🗣️ 환자 설명용 (쉬운 영어)</span>' +
+              '<div style="display:flex; gap:5px;">' +
+                '<button class="tts-btn" id="btn-speak-patient">🔊 듣기</button>' +
+                '<button class="tts-btn" id="btn-copy-patient">복사</button>' +
               '</div>' +
             '</div>' +
-            '<div class="result-block" id="followup-block">' +
-              '<div class="result-title"><span>💬 바로 이어서 물어볼 추천 질문</span></div>' +
-            '</div>';
-
-          document.getElementById("btn-copy-ko").addEventListener("click", () => copyText(res.korean_meaning || ""));
-
-          const followupBlock = document.getElementById("followup-block");
-          (res.followups || []).forEach(f => {
-            const itemEl = document.createElement("div");
-            itemEl.className = "followup-item";
-            itemEl.innerHTML =
-              '<div class="term-row">' +
-                '<div class="example-en">' + escapeHtml(f.en || "") + '</div>' +
-                '<button class="tts-btn followup-tts-btn">🔊 질문하기</button>' +
+            '<div class="result-content">' + escapeHtml(res.patient_en || "") + '</div>' +
+          '</div>' +
+          '<div class="result-block">' +
+            '<div class="result-title">' +
+              '<span>📋 의료진·차팅용 (전문 영어)</span>' +
+              '<div style="display:flex; gap:5px;">' +
+                '<button class="tts-btn" id="btn-speak-charting">🔊 듣기</button>' +
+                '<button class="tts-btn" id="btn-copy-charting">복사</button>' +
               '</div>' +
-              '<div class="example-ko">' + escapeHtml(f.ko || "") + '</div>';
-            itemEl.querySelector(".followup-tts-btn").addEventListener("click", () => speakText(f.en || ""));
-            followupBlock.appendChild(itemEl);
-          });
-        }
+            '</div>' +
+            '<div class="result-content">' + escapeHtml(res.charting_en || "") + '</div>' +
+          '</div>' +
+          '<div class="result-block">' +
+            '<div class="result-title"><span>🔑 핵심 키워드</span></div>' +
+            '<div class="keyword-list">' +
+              (res.keywords || []).map(k => '<span class="keyword-pill">' + escapeHtml(k) + '</span>').join("") +
+            '</div>' +
+          '</div>';
+
+        document.getElementById("btn-speak-patient").addEventListener("click", () => speakText(res.patient_en || ""));
+        document.getElementById("btn-copy-patient").addEventListener("click", () => copyText(res.patient_en || ""));
+        document.getElementById("btn-speak-charting").addEventListener("click", () => speakText(res.charting_en || ""));
+        document.getElementById("btn-copy-charting").addEventListener("click", () => copyText(res.charting_en || ""));
       } catch (err) {
         container.innerHTML = '<div class="status-box">변환 실패: ' + escapeHtml(err.message) + '</div>';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // 2) 영어 -> 한국어 전용 해석 함수
+    async function runEnToKo() {
+      const input = document.getElementById("input-en2ko").value.trim();
+      if (!input) {
+        showToast("해석할 영어 문장을 먼저 입력하거나 녹음해 주세요.");
+        return;
+      }
+
+      if (isRecording && recognition) recognition.stop();
+
+      const btn = document.getElementById("submit-en2ko");
+      const container = document.getElementById("result-en2ko");
+      btn.disabled = true;
+      container.innerHTML = '<div class="status-box"><div class="spinner"></div>영어 내용을 임상 맥락에 맞게 해석 중입니다...</div>';
+
+      try {
+        const prompt = [
+          "당신은 한국 대학병원 임상 의학영어 전문가입니다.",
+          '환자의 영어 발화 또는 영문 영상·진료 소견을 분석해 주세요: "' + input + '"',
+          "반드시 아래 JSON 객체 형식으로만 응답하세요 (마크다운 금지):",
+          "{",
+          '  "korean_meaning": "자연스럽고 정확한 한국어 해석",',
+          '  "medical_terms": ["포함된 의학용어/약어 또는 증상 표현 풀이1", "풀이2"],',
+          '  "followups": [',
+          '    { "en": "의료진이 환자에게 바로 이어서 물어볼 수 있는 핵심 확인 질문 (영어)", "ko": "질문의 한국어 뜻" },',
+          '    { "en": "두 번째 추천 확인 질문 (영어)", "ko": "질문의 한국어 뜻" }',
+          "  ]",
+          "}"
+        ].join("\n");
+
+        const res = await callProxyAI(prompt);
+        container.innerHTML =
+          '<div class="result-block">' +
+            '<div class="result-title">' +
+              '<span>🇰🇷 한국어 해석</span>' +
+              '<button class="tts-btn" id="btn-copy-ko">복사</button>' +
+            '</div>' +
+            '<div class="result-content">' + escapeHtml(res.korean_meaning || "") + '</div>' +
+          '</div>' +
+          '<div class="result-block">' +
+            '<div class="result-title"><span>🩺 핵심 의학 용어·증상 풀이</span></div>' +
+            '<div class="keyword-list">' +
+              (res.medical_terms || []).map(t => '<span class="keyword-pill">' + escapeHtml(t) + '</span>').join("") +
+            '</div>' +
+          '</div>' +
+          '<div class="result-block" id="followup-block">' +
+            '<div class="result-title"><span>💬 바로 이어서 물어볼 추천 질문</span></div>' +
+          '</div>';
+
+        document.getElementById("btn-copy-ko").addEventListener("click", () => copyText(res.korean_meaning || ""));
+
+        const followupBlock = document.getElementById("followup-block");
+        (res.followups || []).forEach(f => {
+          const itemEl = document.createElement("div");
+          itemEl.className = "followup-item";
+          itemEl.innerHTML =
+            '<div class="term-row">' +
+              '<div class="example-en">' + escapeHtml(f.en || "") + '</div>' +
+              '<button class="tts-btn followup-tts-btn">🔊 질문하기</button>' +
+            '</div>' +
+            '<div class="example-ko">' + escapeHtml(f.ko || "") + '</div>';
+          itemEl.querySelector(".followup-tts-btn").addEventListener("click", () => speakText(f.en || ""));
+          followupBlock.appendChild(itemEl);
+        });
+      } catch (err) {
+        container.innerHTML = '<div class="status-box">해석 실패: ' + escapeHtml(err.message) + '</div>';
       } finally {
         btn.disabled = false;
       }
