@@ -440,43 +440,72 @@
       { group: "진료과", term: "Cardiothoracic Surgery (CS / TS)", note: "흉부외과, 흉관·심장수술 협진" }
     ];
 
-    // 3) 중환자실(ICU) 5대 실전 풀 (인공호흡기 / 승압제 / CRRT / ECMO / 혈역학)
+    // 3) 중환자실(ICU) 5대 실전 풀
     const ICU_POOL = [
-      // 인공호흡기 모드 & 설정
       { group: "인공호흡기", term: "AC/VC & PC mode (Assist-Control)", note: "용적조절(VC) 및 압력조절(PC) 강제환기 모드, 일회호흡량(TV) 및 기도압 감시" },
       { group: "인공호흡기", term: "PSV (Pressure Support Ventilation)", note: "자발호흡 시 흡기 압력 보조, 인공호흡기 이탈(Weaning) 단계 적용" },
       { group: "인공호흡기", term: "PEEP (Positive End-Expiratory Pressure)", note: "호기말양압, 폐포 허탈 방지 및 산소화 개선, 과도 시 저혈압 주의" },
       { group: "인공호흡기", term: "SBT (Spontaneous Breathing Trial)", note: "자발호흡 시도, 발관(Extubation) 가능 여부 평가 및 RSBI 확인" },
       { group: "인공호흡기", term: "Plateau pressure & Auto-PEEP", note: "고원압(30 미만 유지) 및 자가호기말양압(COPD·천식 시 호기시간 확보)" },
       { group: "인공호흡기", term: "Ventilator-patient dyssynchrony", note: "인공호흡기 부조화(Fighting), 진정 깊이(RASS) 및 기도 분비물 확인" },
-      // 승압제 & 강심제
       { group: "승압제", term: "Norepinephrine (Levophed) titration", note: "패혈성 쇼크 1차 승압제, 목표 평균동맥압(MAP 65 이상) 유지 및 중심정맥관 투여" },
       { group: "승압제", term: "Vasopressin (Fixed-dose)", note: "노르에피네프린 보조 승압제(보통 0.03 unit/min 고정), 말초 허혈 감시" },
       { group: "승압제", term: "Epinephrine infusion", note: "강력한 승압·강심 작용, 빈맥·부정맥 및 젖산(Lactate) 상승 모니터링" },
       { group: "승압제", term: "Dobutamine (Inotrope)", note: "심인성 쇼크 시 심박출량 증가 목적, 혈관확장으로 인한 저혈압 주의" },
       { group: "승압제", term: "Extravasation & Peripheral necrosis", note: "승압제 혈관 외 유출 및 말초 괴사, 중심정맥관 확보 전 말초 정맥 집중 관찰" },
       { group: "승압제", term: "Refractory shock", note: "고용량 승압제에도 반응하지 않는 불응성 쇼크, 스테로이드(Hydrocortisone) 고려" },
-      // CRRT
       { group: "CRRT", term: "CVVHDF (Continuous Venovenous Hemodiafiltration)", note: "지속적 정정맥 혈액투석여과, 확산과 대류를 동시에 이용한 신대체요법" },
       { group: "CRRT", term: "TMP (Transmembrane Pressure)", note: "막간압력, 수치 지속 상승 시 필터 응고(Clotting) 의심 및 세척·교체 준비" },
       { group: "CRRT", term: "Filter clotting & Access pressure", note: "회로 응고 및 흡인압력 경보, 카테터 위치·꼬임 확인 및 혈액 반환 여부 결정" },
       { group: "CRRT", term: "Net ultrafiltration (UF) rate", note: "시간당 순수 제수량(수분 제거 속도), 환자 혈압 변화에 맞춰 조절" },
       { group: "CRRT", term: "Replacement & Dialysate fluid", note: "보충액 및 투석액, 전해질(K+, Ca2+, PO4) 불균형 예방 및 정기 채혈" },
       { group: "CRRT", term: "Regional citrate / Nafamostat anticoagulation", note: "국소 항응고 요법, 출혈 고위험군 적용 시 이온화 칼슘(iCa) 또는 aPTT 감시" },
-      // ECMO
       { group: "ECMO", term: "VA-ECMO (Veno-Arterial ECMO)", note: "심장·폐 동시 보조(심인성 쇼크·ECPR), 동맥 캐뉼라 삽입 측 하지 관류 확인" },
       { group: "ECMO", term: "VV-ECMO (Veno-Venous ECMO)", note: "중증 호흡부전(ARDS) 산소화 보조, 심장 기능은 정상일 때 적용" },
       { group: "ECMO", term: "Sweep gas flow & FiO2", note: "스윕 가스(CO2 제거 조절)와 산소농도(산소화 조절), 동맥혈가스(ABGA)로 보정" },
       { group: "ECMO", term: "Distal perfusion catheter (DPC)", note: "VA-ECMO 대퇴동맥 삽입 시 하지 허혈 예방용 원위부 관류관, 발등 맥박·체온 확인" },
       { group: "ECMO", term: "Oxygenator thrombosis & Chatter", note: "산화기 혈전 형성 및 정맥관 떨림(Chattering, 혈량 부족·흡인압 과다 신호)" },
       { group: "ECMO", term: "Harlequin syndrome (North-South syndrome)", note: "VA-ECMO 시 상체 저산소혈증, 반드시 오른팔(우측 요골동맥)에서 ABGA 채혈" },
-      // 혈역학 모니터링
       { group: "혈역학", term: "Arterial line (A-line) & Zeroing", note: "동맥관 실시간 혈압 감시, 흉부 정맥각(Phlebostatic axis) 기준 영점 조정" },
       { group: "혈역학", term: "MAP (Mean Arterial Pressure)", note: "평균동맥압, 주요 장기 관류 지표로 중환자실 기본 목표치 65 mmHg 이상" },
       { group: "혈역학", term: "CVP (Central Venous Pressure)", note: "중심정맥압, 우심방 전부하 및 체액 상태 추정 지표" },
       { group: "혈역학", term: "SVV (Stroke Volume Variation)", note: "일회박출량 변이(FloTrac/Vigileo), 12~13% 이상 시 수액 반응성(Fluid responsiveness) 시사" },
       { group: "혈역학", term: "CO / CI & SVR", note: "심박출량(CO/CI) 및 전신혈관저항(SVR), 쇼크 유형(분포성·심인성·저혈량성) 감별" },
       { group: "혈역학", term: "Lactate clearance & ScvO2", note: "젖산 청소율 및 중심정맥산소포화도, 조직 저관류 회복 여부 평가 지표" }
+    ];
+
+    // 4) 병원 회화 5대 상황별 실전 풀 (입원안내 / 통증사정 / 투약설명 / 낙상예방 / 퇴원교육)
+    const CONVERSATION_POOL = [
+      // 입원안내
+      { group: "입원안내", scenario: "환자 확인 팔찌(ID band) 착용 및 성함·생년월일 확인", focus: "환자 안전 기본 절차, 투약·검사 전 2가지 이상 지표 확인" },
+      { group: "입원안내", scenario: "병실 내 호출벨(Call bell) 위치와 사용법, 간호사실 연락 안내", focus: "도움이 필요하거나 불편할 때 즉시 벨을 누르도록 교육" },
+      { group: "입원안내", scenario: "식사 시간, 보호자 상주 및 면회 시간, 외출·외박 규정 안내", focus: "병동 생활 수칙 및 감염 예방을 위한 손위생·마스크 안내" },
+      { group: "입원안내", scenario: "과거 병력, 알레르기(약물·음식), 현재 복용 중인 지참약 확인", focus: "중복 투약 및 아나필락시스 예방을 위한 초기 간호 사정" },
+      { group: "입원안내", scenario: "활력징후 측정 시간과 주치의 회진 일정 안내", focus: "정기적인 혈압·체온 측정 및 질문 사항 미리 메모 권장" },
+      // 통증사정
+      { group: "통증사정", scenario: "NRS 0~10점 통증 척도로 현재 통증 강도 확인하기", focus: "0점은 통증 없음, 10점은 상상할 수 있는 최악의 통증 기준 설명" },
+      { group: "통증사정", scenario: "통증의 양상(찌르는 듯함, 묵직함, 쥐어짜는 느낌)과 방사 여부 묻기", focus: "흉통·복통 감별을 위한 구체적인 통증 성격 파악" },
+      { group: "통증사정", scenario: "통증이 언제 시작되었고, 무엇을 할 때 심해지거나 나아지는지 묻기", focus: "악화·완화 요인 및 지속 시간 파악" },
+      { group: "통증사정", scenario: "진통제 투여 후 30분~1시간 뒤 통증 재평가하기", focus: "약물 효과 확인 및 부작용(어지러움, 오심) 여부 점검" },
+      { group: "통증사정", scenario: "PCA(자가통증조절장치) 버튼 사용법 및 안전 잠금시간 설명", focus: "환자 본인만 누르도록 교육, 과다 투여 방지 장치 안내" },
+      // 투약설명
+      { group: "투약설명", scenario: "경구약 복용 시간(식전·식후·취침 전)과 복용 목적 설명", focus: "환자 이름 확인 후 물과 함께 삼키도록 안내" },
+      { group: "투약설명", scenario: "정맥주사(IV) 및 항생제 투여 전 피부반응검사(AST) 설명", focus: "주사 부위 붓기·통증·발진·호흡곤란 시 즉시 알리도록 교육" },
+      { group: "투약설명", scenario: "항응고제·항혈소판제 복용 시 출혈 징후 주의사항 안내", focus: "잇몸 출혈, 멍, 혈뇨, 흑색변 관찰 및 치과 시술 전 상담 필요" },
+      { group: "투약설명", scenario: "이뇨제·혈압약 복용 후 기립성 저혈압 및 어지러움 주의 설명", focus: "천천히 일어나기, 화장실 자주 갈 수 있음 안내" },
+      { group: "투약설명", scenario: "인슐린 주사 부위 순환 및 저혈당 증상(식은땀·떨림) 대처 설명", focus: "저혈당 시 사탕·주스 섭취 및 간호사 즉시 호출" },
+      // 낙상예방
+      { group: "낙상예방", scenario: "침대 난간(Side rail) 올려두기 및 침대 높이 최저 유지 안내", focus: "수면 중 추락 예방, 난간을 넘어 내려오지 않도록 당부" },
+      { group: "낙상예방", scenario: "기립 시 침대 걸터앉아 1~2분 어지러움 확인 후 천천히 일어서기", focus: "기립성 저혈압 및 수면제·진정제 복용 후 낙상 예방" },
+      { group: "낙상예방", scenario: "화장실 이동이나 야간 이동 시 반드시 호출벨로 도움 요청하기", focus: "혼자 무리하게 움직이지 않고 보호자나 간호사와 동행" },
+      { group: "낙상예방", scenario: "미끄럼 방지 신발 착용 및 병실 바닥 물기·수액줄 걸림 주의", focus: "슬리퍼나 양말만 신지 않도록 교육, 폴대 잡을 때 주의" },
+      { group: "낙상예방", scenario: "낙상 고위험군 표식 안내 및 보호자 자리 비울 때 간호사에게 알리기", focus: "섬망·고령·근력 저하 환자의 집중 안전 관리" },
+      // 퇴원교육
+      { group: "퇴원교육", scenario: "퇴원약 복용법과 임의로 약을 중단하지 않도록 안내", focus: "항생제·혈압약·항응고제 등 처방 기간 준수 강조" },
+      { group: "퇴원교육", scenario: "외래 추적 진료 예약 날짜와 검사 일정 확인하기", focus: "외래 방문 전 금식이나 채혈 필요 여부 함께 안내" },
+      { group: "퇴원교육", scenario: "수술·시술 상처 드레싱 관리 및 샤워 가능 시점 안내", focus: "상처 부위 발적·열감·고름·벌어짐 관찰 방법 설명" },
+      { group: "퇴원교육", scenario: "응급실에 즉시 방문해야 하는 위험 증상(Red flags) 교육", focus: "38도 이상 고열, 심한 호흡곤란, 흉통, 지속적 출혈, 의식 변화" },
+      { group: "퇴원교육", scenario: "퇴원 후 식이요법(저염식·당뇨식 등)과 일상 활동 재개 범위 안내", focus: "무거운 물건 들기 제한 및 점진적인 걷기 운동 권장" }
     ];
 
     let currentCategory = "all";
@@ -552,8 +581,11 @@
 ${pickedDesc}
 각 카드의 "category"는 반드시 "특수검사 - [약어]" 형식(예: "특수검사 - ${picked[0].code}")으로 적으세요.`;
       } else if (category === "conversation") {
-        topicGuide = `병동·외래에서 간호사가 외국인 환자와 주고받는 실전 병원 회화(통증 사정, 투약 안내, 낙상 예방, 퇴원 교육 등) 3개를 작성하세요.
-"category"는 "병원 회화"로 적으세요.`;
+        const picked = pickDiverseByGroup(CONVERSATION_POOL, ["입원안내", "통증사정", "투약설명", "낙상예방", "퇴원교육"], 3);
+        const pickedDesc = picked.map((c, i) => `${i + 1}) [${c.group}] ${c.scenario} (포인트: ${c.focus})`).join("\n");
+        topicGuide = `아래 병동 실전 간호 상황 3가지에 대해 간호사가 외국인 환자에게 친절하고 명확하게 말하는 영어 회화 카드를 작성하세요:
+${pickedDesc}
+각 카드의 "category"는 반드시 "병원 회화 - [상황명]" 형식(예: "병원 회화 - ${picked[0].group}")으로 적고, "en"에는 실제 현장에서 바로 쓸 수 있는 자연스러운 핵심 영어 문장 1개를 넣으세요.`;
       } else if (category === "terminology") {
         const picked = pickDiverseByGroup(MEDICAL_TERMS_POOL, ["경과기록", "약어", "진단명", "진료과"], 3);
         const pickedDesc = picked.map((t, i) => `${i + 1}) [${t.group}] ${t.term} (${t.note})`).join("\n");
@@ -567,13 +599,13 @@ ${pickedDesc}
 ${pickedDesc}
 각 카드의 "category"는 반드시 "중환자실 - [그룹명]" 형식(예: "중환자실 - ${picked[0].group}")으로 적고, example_en에는 실제 ICU 회진 보고·인계·간호기록에서 쓰이는 영어 문장을 넣으세요.`;
       } else {
+        const oneConv = pickDiverseByGroup(CONVERSATION_POOL, ["입원안내", "통증사정", "투약설명", "낙상예방", "퇴원교육"], 1)[0];
         const oneExam = pickRandom(SPECIAL_EXAMS, 1)[0];
         const oneTerm = pickDiverseByGroup(MEDICAL_TERMS_POOL, ["경과기록", "약어", "진단명", "진료과"], 1)[0];
-        const oneIcu = pickDiverseByGroup(ICU_POOL, ["인공호흡기", "승압제", "CRRT", "ECMO", "혈역학"], 1)[0];
         topicGuide = `다음 3가지를 각각 1개씩 총 3개 작성하세요:
-1) 전문 의학용어 [${oneTerm.group}] ${oneTerm.term} (${oneTerm.note}) (category: "의학용어 - ${oneTerm.group}")
-2) 특수검사 ${oneExam.code} - ${oneExam.name} (${oneExam.focus}) (category: "특수검사 - ${oneExam.code}")
-3) 중환자실 [${oneIcu.group}] ${oneIcu.term} (${oneIcu.note}) (category: "중환자실 - ${oneIcu.group}")`;
+1) 병원 회화 [${oneConv.group}] ${oneConv.scenario} (${oneConv.focus}) (category: "병원 회화 - ${oneConv.group}")
+2) 전문 의학용어 [${oneTerm.group}] ${oneTerm.term} (${oneTerm.note}) (category: "의학용어 - ${oneTerm.group}")
+3) 특수검사 ${oneExam.code} - ${oneExam.name} (${oneExam.focus}) (category: "특수검사 - ${oneExam.code}")`;
       }
 
       return `당신은 한국 대학병원 간호사용 의학영어 튜터입니다.
