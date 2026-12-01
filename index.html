@@ -373,7 +373,7 @@
   <script>
     const PROXY_URL = "https://medidaily-proxy.hyungigemini.workers.dev";
 
-    // 1) 특수검사 27종 마스터 풀 (랜덤 추첨용)
+    // 1) 특수검사 27종 마스터 풀
     const SPECIAL_EXAMS = [
       { code: "CT", name: "Computed Tomography (컴퓨터 단층촬영)", focus: "조영제(Contrast), 금식(NPO), 신기능(eGFR), Metformin 중단" },
       { code: "MRI", name: "Magnetic Resonance Imaging (자기공명영상)", focus: "체내 금속물(Pacemaker, 클립), 폐소공포증, 소음 안내" },
@@ -404,9 +404,8 @@
       { code: "ERCP", name: "ERCP (내시경적 역행성 췌담관 조영술)", focus: "담관·췌관 결석 제거 및 스텐트, 시술 후 급성 췌장염(복통) 관찰" }
     ];
 
-    // 2) 의학용어 4대 실전 풀 (경과기록지 / 임상약어 / 전문진단명 / 진료과)
+    // 2) 의학용어 4대 실전 풀
     const MEDICAL_TERMS_POOL = [
-      // 경과기록지 문구
       { group: "경과기록", term: "No acute distress (NAD)", note: "급성 병색/고통 없음, 활력징후 안정" },
       { group: "경과기록", term: "Interval change", note: "이전 검사(X-ray, 랩 등) 대비 호전/악화 변화" },
       { group: "경과기록", term: "Waxing and waning", note: "의식·발열·통증이 호전과 악화를 반복함" },
@@ -415,7 +414,6 @@
       { group: "경과기록", term: "Underlying disease", note: "고혈압·당뇨·CKD 등 기저질환" },
       { group: "경과기록", term: "Unremarkable", note: "검사나 신체검진상 특이 소견 없음" },
       { group: "경과기록", term: "Bedridden state", note: "와상 상태, 욕창·낙상 고위험군" },
-      // 임상 약어
       { group: "약어", term: "ROSC (Return of Spontaneous Circulation)", note: "CPR 후 자발순환회복 시점 기록" },
       { group: "약어", term: "DAMA (Discharge Against Medical Advice)", note: "의료진 권고에 반한 자의퇴원" },
       { group: "약어", term: "AKI (Acute Kidney Injury)", note: "급성 신손상, 소변량 감소 및 Cr 상승 감시" },
@@ -424,7 +422,6 @@
       { group: "약어", term: "LOC (Level / Loss of Consciousness)", note: "의식 수준(GCS/Alert) 또는 의식 소실" },
       { group: "약어", term: "S/P (Status Post)", note: "~수술/시술 후 상태 (예: S/P PTCA)" },
       { group: "약어", term: "DOE (Dyspnea on Exertion)", note: "운동 시 호흡곤란, 심부전·COPD 활동 내성 평가" },
-      // 전문 진단명
       { group: "진단명", term: "Septic shock", note: "패혈성 쇼크, 승압제 및 수액 소생술" },
       { group: "진단명", term: "Acute decompensated heart failure (ADHF)", note: "급성 비대상성 심부전, 폐부종·이뇨제 투여" },
       { group: "진단명", term: "Aspiration pneumonia", note: "흡인성 폐렴, 연하곤란 및 체위 유지" },
@@ -433,7 +430,6 @@
       { group: "진단명", term: "Upper GI bleeding (UGIB)", note: "상부 위장관 출혈, 흑색변(Melena)·토혈 관찰" },
       { group: "진단명", term: "Subarachnoid hemorrhage (SAH)", note: "지주막하출혈, 극심한 두통·뇌압 상승 감시" },
       { group: "진단명", term: "Acute respiratory distress syndrome (ARDS)", note: "급성호흡곤란증후군, 폐보호 환기·복와위" },
-      // 진료과
       { group: "진료과", term: "Pulmonology (PUL / PD)", note: "호흡기내과 협진 및 전과" },
       { group: "진료과", term: "Cardiology (CAR / CV)", note: "순환기내과(심장내과) 협진" },
       { group: "진료과", term: "Nephrology (NEP)", note: "신장내과, 투석 및 CRRT 협진" },
@@ -442,6 +438,45 @@
       { group: "진료과", term: "Infectious Diseases (ID)", note: "감염내과, 항생제 자문 및 격리" },
       { group: "진료과", term: "Neurology / Neurosurgery (NR / NS)", note: "신경과 / 신경외과 협진" },
       { group: "진료과", term: "Cardiothoracic Surgery (CS / TS)", note: "흉부외과, 흉관·심장수술 협진" }
+    ];
+
+    // 3) 중환자실(ICU) 5대 실전 풀 (인공호흡기 / 승압제 / CRRT / ECMO / 혈역학)
+    const ICU_POOL = [
+      // 인공호흡기 모드 & 설정
+      { group: "인공호흡기", term: "AC/VC & PC mode (Assist-Control)", note: "용적조절(VC) 및 압력조절(PC) 강제환기 모드, 일회호흡량(TV) 및 기도압 감시" },
+      { group: "인공호흡기", term: "PSV (Pressure Support Ventilation)", note: "자발호흡 시 흡기 압력 보조, 인공호흡기 이탈(Weaning) 단계 적용" },
+      { group: "인공호흡기", term: "PEEP (Positive End-Expiratory Pressure)", note: "호기말양압, 폐포 허탈 방지 및 산소화 개선, 과도 시 저혈압 주의" },
+      { group: "인공호흡기", term: "SBT (Spontaneous Breathing Trial)", note: "자발호흡 시도, 발관(Extubation) 가능 여부 평가 및 RSBI 확인" },
+      { group: "인공호흡기", term: "Plateau pressure & Auto-PEEP", note: "고원압(30 미만 유지) 및 자가호기말양압(COPD·천식 시 호기시간 확보)" },
+      { group: "인공호흡기", term: "Ventilator-patient dyssynchrony", note: "인공호흡기 부조화(Fighting), 진정 깊이(RASS) 및 기도 분비물 확인" },
+      // 승압제 & 강심제
+      { group: "승압제", term: "Norepinephrine (Levophed) titration", note: "패혈성 쇼크 1차 승압제, 목표 평균동맥압(MAP 65 이상) 유지 및 중심정맥관 투여" },
+      { group: "승압제", term: "Vasopressin (Fixed-dose)", note: "노르에피네프린 보조 승압제(보통 0.03 unit/min 고정), 말초 허혈 감시" },
+      { group: "승압제", term: "Epinephrine infusion", note: "강력한 승압·강심 작용, 빈맥·부정맥 및 젖산(Lactate) 상승 모니터링" },
+      { group: "승압제", term: "Dobutamine (Inotrope)", note: "심인성 쇼크 시 심박출량 증가 목적, 혈관확장으로 인한 저혈압 주의" },
+      { group: "승압제", term: "Extravasation & Peripheral necrosis", note: "승압제 혈관 외 유출 및 말초 괴사, 중심정맥관 확보 전 말초 정맥 집중 관찰" },
+      { group: "승압제", term: "Refractory shock", note: "고용량 승압제에도 반응하지 않는 불응성 쇼크, 스테로이드(Hydrocortisone) 고려" },
+      // CRRT
+      { group: "CRRT", term: "CVVHDF (Continuous Venovenous Hemodiafiltration)", note: "지속적 정정맥 혈액투석여과, 확산과 대류를 동시에 이용한 신대체요법" },
+      { group: "CRRT", term: "TMP (Transmembrane Pressure)", note: "막간압력, 수치 지속 상승 시 필터 응고(Clotting) 의심 및 세척·교체 준비" },
+      { group: "CRRT", term: "Filter clotting & Access pressure", note: "회로 응고 및 흡인압력 경보, 카테터 위치·꼬임 확인 및 혈액 반환 여부 결정" },
+      { group: "CRRT", term: "Net ultrafiltration (UF) rate", note: "시간당 순수 제수량(수분 제거 속도), 환자 혈압 변화에 맞춰 조절" },
+      { group: "CRRT", term: "Replacement & Dialysate fluid", note: "보충액 및 투석액, 전해질(K+, Ca2+, PO4) 불균형 예방 및 정기 채혈" },
+      { group: "CRRT", term: "Regional citrate / Nafamostat anticoagulation", note: "국소 항응고 요법, 출혈 고위험군 적용 시 이온화 칼슘(iCa) 또는 aPTT 감시" },
+      // ECMO
+      { group: "ECMO", term: "VA-ECMO (Veno-Arterial ECMO)", note: "심장·폐 동시 보조(심인성 쇼크·ECPR), 동맥 캐뉼라 삽입 측 하지 관류 확인" },
+      { group: "ECMO", term: "VV-ECMO (Veno-Venous ECMO)", note: "중증 호흡부전(ARDS) 산소화 보조, 심장 기능은 정상일 때 적용" },
+      { group: "ECMO", term: "Sweep gas flow & FiO2", note: "스윕 가스(CO2 제거 조절)와 산소농도(산소화 조절), 동맥혈가스(ABGA)로 보정" },
+      { group: "ECMO", term: "Distal perfusion catheter (DPC)", note: "VA-ECMO 대퇴동맥 삽입 시 하지 허혈 예방용 원위부 관류관, 발등 맥박·체온 확인" },
+      { group: "ECMO", term: "Oxygenator thrombosis & Chatter", note: "산화기 혈전 형성 및 정맥관 떨림(Chattering, 혈량 부족·흡인압 과다 신호)" },
+      { group: "ECMO", term: "Harlequin syndrome (North-South syndrome)", note: "VA-ECMO 시 상체 저산소혈증, 반드시 오른팔(우측 요골동맥)에서 ABGA 채혈" },
+      // 혈역학 모니터링
+      { group: "혈역학", term: "Arterial line (A-line) & Zeroing", note: "동맥관 실시간 혈압 감시, 흉부 정맥각(Phlebostatic axis) 기준 영점 조정" },
+      { group: "혈역학", term: "MAP (Mean Arterial Pressure)", note: "평균동맥압, 주요 장기 관류 지표로 중환자실 기본 목표치 65 mmHg 이상" },
+      { group: "혈역학", term: "CVP (Central Venous Pressure)", note: "중심정맥압, 우심방 전부하 및 체액 상태 추정 지표" },
+      { group: "혈역학", term: "SVV (Stroke Volume Variation)", note: "일회박출량 변이(FloTrac/Vigileo), 12~13% 이상 시 수액 반응성(Fluid responsiveness) 시사" },
+      { group: "혈역학", term: "CO / CI & SVR", note: "심박출량(CO/CI) 및 전신혈관저항(SVR), 쇼크 유형(분포성·심인성·저혈량성) 감별" },
+      { group: "혈역학", term: "Lactate clearance & ScvO2", note: "젖산 청소율 및 중심정맥산소포화도, 조직 저관류 회복 여부 평가 지표" }
     ];
 
     let currentCategory = "all";
@@ -454,12 +489,12 @@
       return [...arr].sort(() => Math.random() - 0.5).slice(0, count);
     }
 
-    // 서로 다른 그룹에서 골고루 3개 뽑기
-    function pickDiverseMedicalTerms(count = 3) {
-      const groups = ["경과기록", "약어", "진단명", "진료과"].sort(() => Math.random() - 0.5);
+    // 서로 다른 그룹에서 골고루 뽑기 (공용 헬퍼)
+    function pickDiverseByGroup(pool, groupList, count = 3) {
+      const groups = [...groupList].sort(() => Math.random() - 0.5);
       const result = [];
       for (let i = 0; i < count; i++) {
-        const candidates = MEDICAL_TERMS_POOL.filter((item) => item.group === groups[i % groups.length]);
+        const candidates = pool.filter((item) => item.group === groups[i % groups.length]);
         result.push(pickRandom(candidates, 1)[0]);
       }
       return result;
@@ -520,21 +555,25 @@ ${pickedDesc}
         topicGuide = `병동·외래에서 간호사가 외국인 환자와 주고받는 실전 병원 회화(통증 사정, 투약 안내, 낙상 예방, 퇴원 교육 등) 3개를 작성하세요.
 "category"는 "병원 회화"로 적으세요.`;
       } else if (category === "terminology") {
-        const picked = pickDiverseMedicalTerms(3);
+        const picked = pickDiverseByGroup(MEDICAL_TERMS_POOL, ["경과기록", "약어", "진단명", "진료과"], 3);
         const pickedDesc = picked.map((t, i) => `${i + 1}) [${t.group}] ${t.term} (${t.note})`).join("\n");
         topicGuide = `아래 대학병원 EMR 실전 의학용어 3개를 각각 카드로 작성하세요:
 ${pickedDesc}
 각 카드의 "category"는 반드시 "의학용어 - [그룹명]" 형식(예: "의학용어 - ${picked[0].group}")으로 적고, example_en에는 실제 경과기록지(Progress Note)나 인계에서 쓰이는 전문 문장을 넣으세요.`;
       } else if (category === "icu") {
-        topicGuide = `내과중환자실(MICU) 간호 실무 영어(인공호흡기, 승압제, 혈역학 모니터링, 진정, CRRT, 중심정맥관 등) 3개를 작성하세요.
-"category"는 "중환자실(ICU)"로 적으세요.`;
+        const picked = pickDiverseByGroup(ICU_POOL, ["인공호흡기", "승압제", "CRRT", "ECMO", "혈역학"], 3);
+        const pickedDesc = picked.map((u, i) => `${i + 1}) [${u.group}] ${u.term} (${u.note})`).join("\n");
+        topicGuide = `아래 내과중환자실(MICU) 실전 항목 3개를 각각 카드로 작성하세요:
+${pickedDesc}
+각 카드의 "category"는 반드시 "중환자실 - [그룹명]" 형식(예: "중환자실 - ${picked[0].group}")으로 적고, example_en에는 실제 ICU 회진 보고·인계·간호기록에서 쓰이는 영어 문장을 넣으세요.`;
       } else {
         const oneExam = pickRandom(SPECIAL_EXAMS, 1)[0];
-        const oneTerm = pickDiverseMedicalTerms(1)[0];
+        const oneTerm = pickDiverseByGroup(MEDICAL_TERMS_POOL, ["경과기록", "약어", "진단명", "진료과"], 1)[0];
+        const oneIcu = pickDiverseByGroup(ICU_POOL, ["인공호흡기", "승압제", "CRRT", "ECMO", "혈역학"], 1)[0];
         topicGuide = `다음 3가지를 각각 1개씩 총 3개 작성하세요:
-1) 병원 회화 1개 (category: "병원 회화")
-2) 전문 의학용어 [${oneTerm.group}] ${oneTerm.term} (${oneTerm.note}) (category: "의학용어 - ${oneTerm.group}")
-3) 특수검사 ${oneExam.code} - ${oneExam.name} (${oneExam.focus}) (category: "특수검사 - ${oneExam.code}")`;
+1) 전문 의학용어 [${oneTerm.group}] ${oneTerm.term} (${oneTerm.note}) (category: "의학용어 - ${oneTerm.group}")
+2) 특수검사 ${oneExam.code} - ${oneExam.name} (${oneExam.focus}) (category: "특수검사 - ${oneExam.code}")
+3) 중환자실 [${oneIcu.group}] ${oneIcu.term} (${oneIcu.note}) (category: "중환자실 - ${oneIcu.group}")`;
       }
 
       return `당신은 한국 대학병원 간호사용 의학영어 튜터입니다.
@@ -653,7 +692,6 @@ ${seen ? `중복 제외: ${seen}` : ""}
       const cat = currentCategory;
       const cacheKey = getTodayKey(cat);
 
-      // 1) '새 표현 받기' 클릭 시 프리페치된 데이터가 있으면 즉시(0초) 표시
       if (forceRefresh && prefetchCache[cat]) {
         const items = prefetchCache[cat];
         delete prefetchCache[cat];
@@ -666,7 +704,6 @@ ${seen ? `중복 제외: ${seen}` : ""}
         return;
       }
 
-      // 2) 일반 탭 진입 시 오늘의 캐시 확인
       if (!forceRefresh) {
         const cached = localStorage.getItem(cacheKey);
         if (cached) {
@@ -679,7 +716,6 @@ ${seen ? `중복 제외: ${seen}` : ""}
         }
       }
 
-      // 3) 실시간 AI 호출
       container.innerHTML = `<div class="status"><div class="spinner"></div>임상 표현을 생성하고 있습니다...</div>`;
       try {
         const items = await callAI(buildStudyPrompt(cat));
