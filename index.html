@@ -5,1162 +5,876 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f4c81" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <title>MediDaily - 의료진 의학영어 학습</title>
   <style>
     :root {
       --primary: #0f4c81;
       --primary-light: #e8f1fa;
-      --accent: #00897b;
-      --bg: #f4f6f9;
+      --bg: #f4f7fb;
       --card: #ffffff;
       --text: #1e293b;
-      --subtext: #64748b;
+      --muted: #64748b;
       --border: #e2e8f0;
+      --tip-bg: #fffbeb;
+      --tip-border: #fde68a;
       --danger: #dc2626;
-      --star: #f59e0b;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 40px;
+      padding-bottom: 48px;
     }
 
+    /* Header */
     header {
-      background: linear-gradient(135deg, #0f4c81 0%, #1967a8 100%);
-      color: white;
-      padding: 18px 16px 14px;
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 16px 14px;
       position: sticky;
       top: 0;
       z-index: 100;
       box-shadow: 0 2px 8px rgba(15, 76, 129, 0.15);
     }
-
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 640px;
-      margin: 0 auto;
+      margin-bottom: 12px;
     }
-
-    .app-title {
+    .logo {
       font-size: 1.25rem;
       font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       letter-spacing: -0.3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
-
-    .speed-control {
+    .speed-toggle {
       display: flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 3px;
-      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 2px;
     }
-
     .speed-btn {
       border: none;
       background: transparent;
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 16px;
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
       cursor: pointer;
+      transition: 0.15s;
     }
-
     .speed-btn.active {
-      background: #ffffff;
+      background: #fff;
       color: var(--primary);
     }
 
-    .nav-tabs {
-      display: flex;
-      max-width: 640px;
-      margin: 12px auto 0;
-      gap: 6px;
+    /* Main Nav Tabs */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
-
-    .nav-tab {
-      flex: 1;
+    .main-tab {
       border: none;
-      background: rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.15);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 700;
       padding: 9px 6px;
       border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: 0.15s;
     }
-
-    .nav-tab.active {
-      background: #ffffff;
+    .main-tab.active {
+      background: #fff;
       color: var(--primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     }
 
+    /* Container */
     main {
-      max-width: 640px;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 18px 16px;
     }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
-    .section {
-      display: none;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    .chip-row {
+    /* Category Chips */
+    .chips {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
     }
-
-    .chip-row::-webkit-scrollbar {
-      display: none;
-    }
-
     .chip {
       border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--subtext);
-      padding: 7px 12px;
-      border-radius: 20px;
-      font-size: 0.82rem;
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
       font-weight: 600;
-      white-space: nowrap;
       cursor: pointer;
+      transition: 0.15s;
     }
-
     .chip.active {
       background: var(--primary);
-      color: #ffffff;
+      color: #fff;
       border-color: var(--primary);
     }
 
-    .toolbar {
+    /* Action Bar */
+    .action-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-      font-size: 0.82rem;
-      color: var(--subtext);
+      margin-bottom: 14px;
+      gap: 8px;
     }
-
+    .status-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
     .btn-outline {
       border: 1px solid var(--border);
-      background: #ffffff;
+      background: #fff;
       color: var(--text);
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-outline:active {
-      background: #f1f5f9;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .badge {
-      display: inline-block;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .star-btn {
-      border: none;
-      background: none;
-      font-size: 1.35rem;
-      line-height: 1;
-      cursor: pointer;
-      color: #cbd5e1;
-      padding: 2px;
-    }
-
-    .star-btn.saved {
-      color: var(--star);
-    }
-
-    .term-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .term-en {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary);
-      word-break: keep-all;
-    }
-
-    .term-ko {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 10px;
-    }
-
-    .tts-btn {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: var(--primary);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .tts-btn:active {
-      background: var(--primary-light);
-    }
-
-    .example-box {
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 11px 12px;
-      border-left: 3px solid var(--accent);
-      margin-top: 8px;
-    }
-
-    .example-en {
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: #0f172a;
-      margin-bottom: 4px;
-    }
-
-    .example-ko {
-      font-size: 0.85rem;
-      color: var(--subtext);
-    }
-
-    .tip-text {
-      margin-top: 9px;
-      font-size: 0.81rem;
-      color: #475569;
-      background: #fffbeb;
-      padding: 7px 10px;
-      border-radius: 8px;
-    }
-
-    .direction-switch {
-      display: flex;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-
-    .dir-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 9px 8px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--subtext);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .dir-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    .dir-panel {
-      display: none;
-    }
-
-    .dir-panel.active {
-      display: block;
-    }
-
-    .input-card {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    .input-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-
-    .input-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .mic-btn {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: var(--primary);
-      padding: 6px 11px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+    .prefetch-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      display: inline-block;
+    }
+    .prefetch-dot.ready { background: #10b981; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      color: #cbd5e1;
+      line-height: 1;
+      padding: 2px 4px;
+    }
+    .star-btn.saved { color: #f59e0b; }
+
+    .phrase-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .en-phrase {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      word-break: break-word;
+    }
+    .ko-meaning {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .tts-btn {
       flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--primary);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tts-btn:hover { background: var(--primary-light); }
+
+    .example-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .example-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .example-en {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .example-ko {
+      font-size: 0.86rem;
+      color: var(--muted);
     }
 
-    .mic-btn.recording {
-      background: #fef2f2;
-      border-color: var(--danger);
-      color: var(--danger);
-      animation: pulse 1.2s infinite;
+    .tip-box {
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: #78350f;
     }
 
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
-      70% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    /* Loading & Error */
+    .state-box {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
     }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Translator Tab */
+    .dir-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .dir-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dir-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .trans-panel { display: none; }
+    .trans-panel.active { display: block; }
+
+    .input-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
     textarea {
       width: 100%;
       min-height: 92px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px;
-      font-size: 0.95rem;
+      padding: 12px;
+      font-size: 0.96rem;
       font-family: inherit;
       resize: vertical;
+      margin-bottom: 10px;
       outline: none;
-      color: var(--text);
     }
-
-    textarea:focus {
-      border-color: var(--primary);
-    }
-
-    .input-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .btn-primary {
-      flex: 1;
-      border: none;
-      background: var(--primary);
-      color: #ffffff;
-      padding: 11px;
-      border-radius: 10px;
-      font-size: 0.93rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-primary.accent {
-      background: var(--accent);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-clear {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--subtext);
-      padding: 0 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .result-block {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 15px;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
-    .result-title {
+    textarea:focus { border-color: var(--primary); }
+    .trans-controls {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      gap: 8px;
+    }
+    .mic-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mic-btn.recording {
+      background: #fee2e2;
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .result-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .result-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .result-main {
+      font-size: 1.08rem;
       font-weight: 800;
       color: var(--primary);
-      margin-bottom: 6px;
+      margin-bottom: 10px;
+      word-break: break-word;
     }
-
-    .result-content {
-      font-size: 0.96rem;
+    .result-sub {
+      font-size: 0.88rem;
       color: var(--text);
-      font-weight: 600;
-      word-break: keep-all;
-    }
-
-    .keyword-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .keyword-pill {
-      background: var(--primary-light);
-      color: var(--primary);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .followup-item {
       background: #f8fafc;
-      border-radius: 10px;
       padding: 10px 12px;
+      border-radius: 8px;
       margin-top: 8px;
-      border-left: 3px solid var(--primary);
-    }
-
-    .status-box {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--subtext);
-      font-size: 0.9rem;
-    }
-
-    .spinner {
-      width: 28px;
-      height: 28px;
-      border: 3px solid #cbd5e1;
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 10px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.9);
-      color: #ffffff;
-      padding: 9px 16px;
-      border-radius: 20px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      z-index: 999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-    }
-
-    .toast.show {
-      opacity: 1;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="header-top">
-      <div class="app-title">🩺 MediDaily</div>
-      <div class="speed-control" title="음성 재생 속도">
-        <button class="speed-btn active" id="speed-1.0" onclick="setSpeechRate(1.0)">1.0x</button>
-        <button class="speed-btn" id="speed-0.75" onclick="setSpeechRate(0.75)">0.75x</button>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="logo">🩺 MediDaily</div>
+        <div class="speed-toggle">
+          <button class="speed-btn active" id="speed-10" onclick="setSpeed(1.0)">1.0x</button>
+          <button class="speed-btn" id="speed-075" onclick="setSpeed(0.75)">0.75x</button>
+        </div>
       </div>
+      <nav class="main-tabs">
+        <button class="main-tab active" data-tab="study" onclick="switchMainTab('study')">오늘의 학습</button>
+        <button class="main-tab" data-tab="translate" onclick="switchMainTab('translate')">한↔영 변환</button>
+        <button class="main-tab" data-tab="bookmarks" onclick="switchMainTab('bookmarks')">단어장 (<span id="bookmark-count">0</span>)</button>
+      </nav>
     </div>
-    <nav class="nav-tabs">
-      <button class="nav-tab active" data-tab="daily" onclick="switchTab('daily')">오늘의 학습</button>
-      <button class="nav-tab" data-tab="translate" onclick="switchTab('translate')">한↔영 변환</button>
-      <button class="nav-tab" data-tab="bookmarks" onclick="switchTab('bookmarks')">단어장 (<span id="bookmark-count">0</span>)</button>
-    </nav>
   </header>
 
   <main>
-    <section id="tab-daily" class="section active">
-      <div class="chip-row" id="category-chips">
+    <!-- 1. 오늘의 학습 -->
+    <section id="tab-study" class="tab-panel active">
+      <div class="chips" id="category-chips">
         <button class="chip active" data-cat="전체" onclick="selectCategory('전체')">전체</button>
         <button class="chip" data-cat="영상·심초음파 판독" onclick="selectCategory('영상·심초음파 판독')">영상·심초음파 판독</button>
         <button class="chip" data-cat="의학용어" onclick="selectCategory('의학용어')">의학용어</button>
         <button class="chip" data-cat="병원 회화" onclick="selectCategory('병원 회화')">병원 회화</button>
       </div>
 
-      <div class="toolbar">
-        <span id="daily-status-text">오늘의 추천 표현 2개</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn-outline" onclick="loadDailyCards(true)">🔄 새 표현</button>
-          <button class="btn-outline" onclick="resetSeenHistory()">기록 초기화</button>
+      <div class="action-bar">
+        <span class="status-text" id="study-status">오늘의 추천 표현 2개</span>
+        <div class="action-btns">
+          <button class="btn-outline" id="btn-refresh" onclick="loadNewExpressions()">
+            <span class="prefetch-dot" id="prefetch-dot" title="미리 불러오기 상태"></span>
+            🔄 새 표현
+          </button>
+          <button class="btn-outline" onclick="resetHistory()">기록 초기화</button>
         </div>
       </div>
 
-      <div id="daily-container"></div>
+      <div id="study-list"></div>
     </section>
 
-    <section id="tab-translate" class="section">
-      <div class="direction-switch">
-        <button class="dir-btn active" id="dir-ko2en" onclick="setDirection('ko2en')">한국어 → 영어 (설명·차팅)</button>
-        <button class="dir-btn" id="dir-en2ko" onclick="setDirection('en2ko')">영어 → 한국어 (환자·판독)</button>
+    <!-- 2. 한↔영 변환 (독립 패널) -->
+    <section id="tab-translate" class="tab-panel">
+      <div class="dir-tabs">
+        <button class="dir-tab active" id="dir-ko2en" onclick="switchTransDir('ko2en')">한국어 → 영어 (의료진)</button>
+        <button class="dir-tab" id="dir-en2ko" onclick="switchTransDir('en2ko')">영어 → 한국어 (환자/차트)</button>
       </div>
 
-      <!-- 독립 패널 1: 한국어 -> 영어 전용 공간 -->
-      <div id="panel-ko2en" class="dir-panel active">
+      <!-- 한국어 -> 영어 패널 -->
+      <div id="panel-ko2en" class="trans-panel active">
         <div class="input-card">
-          <div class="input-header">
-            <span class="input-label">환자에게 설명하거나 차팅할 우리말</span>
-            <button class="mic-btn" id="mic-btn-ko2en" onclick="toggleSpeechRecognition('ko2en')">🎤 한국어로 말하기</button>
-          </div>
-          <textarea id="input-ko2en" placeholder="마이크로 말하거나 직접 입력하세요.&#10;예: 숨이 많이 차시면 상체를 조금 세워드리고 산소 농도를 확인하겠습니다."></textarea>
-          <div class="input-actions">
-            <button class="btn-primary" id="submit-ko2en" onclick="runKoToEn()">영어로 변환하기</button>
-            <button class="btn-clear" onclick="clearPanel('ko2en')">지우기</button>
+          <textarea id="input-ko2en" placeholder="환자나 의료진에게 할 한국어 말을 입력하거나 마이크로 말씀하세요. (예: 숨 크게 들이마시고 참아주세요)"></textarea>
+          <div class="trans-controls">
+            <button class="mic-btn" id="mic-ko2en" onclick="toggleMic('ko2en', 'ko-KR')">🎙️ 한국어 말하기</button>
+            <button class="btn-primary" id="btn-ko2en" onclick="runTranslate('ko2en')">영어로 변환</button>
           </div>
         </div>
         <div id="result-ko2en"></div>
       </div>
 
-      <!-- 독립 패널 2: 영어 -> 한국어 전용 공간 -->
-      <div id="panel-en2ko" class="dir-panel">
+      <!-- 영어 -> 한국어 패널 -->
+      <div id="panel-en2ko" class="trans-panel">
         <div class="input-card">
-          <div class="input-header">
-            <span class="input-label">환자의 영어 말이나 영문 판독 문구</span>
-            <button class="mic-btn" id="mic-btn-en2ko" onclick="toggleSpeechRecognition('en2ko')">🎤 영어로 말하기</button>
-          </div>
-          <textarea id="input-en2ko" placeholder="마이크 버튼을 눌러 환자 음성을 받아적거나 영어를 입력하세요.&#10;예: I feel sharp chest pain when I take a deep breath."></textarea>
-          <div class="input-actions">
-            <button class="btn-primary accent" id="submit-en2ko" onclick="runEnToKo()">한국어로 해석하기</button>
-            <button class="btn-clear" onclick="clearPanel('en2ko')">지우기</button>
+          <textarea id="input-en2ko" placeholder="외국인 환자의 영어 말이나 영문 판독 소견을 입력/음성인식 하세요. (예: I have chest tightness when I lie down)"></textarea>
+          <div class="trans-controls">
+            <button class="mic-btn" id="mic-en2ko" onclick="toggleMic('en2ko', 'en-US')">🎙️ 영어 듣기(인식)</button>
+            <button class="btn-primary" id="btn-en2ko" onclick="runTranslate('en2ko')">한국어로 해석</button>
           </div>
         </div>
         <div id="result-en2ko"></div>
       </div>
     </section>
 
-    <section id="tab-bookmarks" class="section">
-      <div class="toolbar">
-        <span>저장한 핵심 표현 복습</span>
-        <button class="btn-outline" onclick="clearAllBookmarks()">전체 삭제</button>
-      </div>
-      <div id="bookmarks-container"></div>
+    <!-- 3. 단어장 -->
+    <section id="tab-bookmarks" class="tab-panel">
+      <div id="bookmark-list"></div>
     </section>
   </main>
 
-  <div id="toast" class="toast"></div>
-
   <script>
     const PROXY_URL = "https://medidaily-proxy.hyungigemini.workers.dev";
-    const STORAGE_KEYS = {
-      SEEN: "seen_terms",
-      BOOKMARKS: "bookmarks",
-      CACHE_PREFIX: "daily_cache_"
-    };
-
-    let currentCategory = "전체";
     let speechRate = 1.0;
-    let recognition = null;
-    let isRecording = false;
-    let recordingTarget = null;
-    let currentUtterance = null;
+    let currentCategory = "전체";
+    let currentItems = [];
+    const prefetchCache = {}; // 카테고리별 다음 표현 미리 불러오기 저장소
+    const prefetchLoading = {};
 
-    document.addEventListener("DOMContentLoaded", () => {
-      updateBookmarkCount();
-      try {
-        initSpeechRecognition();
-      } catch (e) {}
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.getVoices();
-      }
-      loadDailyCards(false);
-    });
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2200);
-    }
-
-    function setSpeechRate(rate) {
-      speechRate = rate;
-      document.getElementById("speed-1.0").classList.toggle("active", rate === 1.0);
-      document.getElementById("speed-0.75").classList.toggle("active", rate === 0.75);
-      showToast("음성 속도 " + rate + "x 설정됨");
-    }
-
-    function speakText(text) {
-      if (!text) return;
-      if (!("speechSynthesis" in window)) {
-        showToast("이 브라우저는 음성 재생을 지원하지 않습니다.");
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "en-US";
-      utterance.rate = speechRate;
-
-      const voices = window.speechSynthesis.getVoices();
-      const enVoice = voices.find(v => v.lang === "en-US") || voices.find(v => v.lang && v.lang.startsWith("en"));
-      if (enVoice) utterance.voice = enVoice;
-
-      currentUtterance = utterance;
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function copyText(text) {
-      if (!text) return;
-      navigator.clipboard.writeText(text).then(() => {
-        showToast("클립보드에 복사되었습니다.");
-      }).catch(() => {
-        showToast("복사에 실패했습니다.");
-      });
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".nav-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-      document.querySelectorAll(".section").forEach(sec => {
-        sec.classList.toggle("active", sec.id === "tab-" + tabName);
-      });
-
-      if (tabName === "bookmarks") {
-        renderBookmarks();
-      }
-    }
-
-    async function callProxyAI(prompt) {
-      const res = await fetch(PROXY_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt })
-      });
-
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        throw new Error(data.error?.message || "서버 응답 오류가 발생했습니다.");
-      }
-
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const cleaned = String(rawText)
-        .replace(/\x60{3}json\s*/gi, "")
-        .replace(/\x60{3}/g, "")
-        .trim();
-      return JSON.parse(cleaned);
-    }
-
-    function getTodayCacheKey(category) {
+    // 유틸: 오늘 날짜 캐시 키
+    function getDailyCacheKey(cat) {
       const d = new Date();
-      return STORAGE_KEYS.CACHE_PREFIX + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() + "-" + category;
+      return `daily_cache_${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${cat}`;
     }
 
+    // 유틸: LocalStorage 읽기/쓰기
     function getSeenTerms() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.SEEN) || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem("seen_terms") || "[]"); } catch { return []; }
     }
-
     function addSeenTerms(terms) {
-      const existing = new Set(getSeenTerms());
-      terms.forEach(t => {
-        if (t && t.en) existing.add(String(t.en).toLowerCase());
-      });
-      localStorage.setItem(STORAGE_KEYS.SEEN, JSON.stringify(Array.from(existing).slice(-300)));
+      const set = new Set([...getSeenTerms(), ...terms]);
+      localStorage.setItem("seen_terms", JSON.stringify([...set].slice(-200)));
     }
-
-    function resetSeenHistory() {
-      localStorage.removeItem(STORAGE_KEYS.SEEN);
-      Object.keys(localStorage).forEach(k => {
-        if (k.startsWith(STORAGE_KEYS.CACHE_PREFIX)) localStorage.removeItem(k);
-      });
-      showToast("출제 이력이 초기화되었습니다.");
-      loadDailyCards(true);
-    }
-
-    function selectCategory(cat) {
-      currentCategory = cat;
-      document.querySelectorAll("#category-chips .chip").forEach(c => {
-        c.classList.toggle("active", c.dataset.cat === cat);
-      });
-      loadDailyCards(false);
-    }
-
-    async function loadDailyCards(forceRefresh) {
-      const container = document.getElementById("daily-container");
-      const cacheKey = getTodayCacheKey(currentCategory);
-
-      if (!forceRefresh) {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) {
-          try {
-            const items = JSON.parse(cached);
-            if (Array.isArray(items) && items.length > 0) {
-              renderCards(items, container);
-              return;
-            }
-          } catch (e) {}
-        }
-      }
-
-      container.innerHTML = '<div class="status-box"><div class="spinner"></div>임상 영어 표현을 불러오는 중입니다...</div>';
-
-      const seenList = getSeenTerms().slice(-40).join(", ");
-      const categoryGuide = {
-        "전체": "영상·심초음파 판독(X-ray, TTE, CT, MRI), 필수 의학용어, 병원 간호·진료 회화 중 실무 활용도가 높은 항목을 골고루 선택",
-        "영상·심초음파 판독": "Chest X-ray, 심초음파(TTE/TEE), Brain/Chest CT, MRI 판독지에서 자주 쓰이는 핵심 영문 소견 표현",
-        "의학용어": "중환자실 및 병동 간호사·의료진이 차팅과 인계에서 자주 쓰는 핵심 의학용어 및 약어 포함 표현",
-        "병원 회화": "외국인 환자 응대, 통증·호흡곤란 사정, 시술·투약 안내 시 바로 쓰는 자연스러운 병원 실무 회화"
-      }[currentCategory];
-
-      const prompt = [
-        "당신은 한국 의료진을 위한 의학영어 튜터입니다.",
-        "카테고리: [" + currentCategory + "] (" + categoryGuide + ")",
-        "조건:",
-        "1. 실무에서 유용한 영어 표현 또는 판독 문구 2개를 선정하세요.",
-        "2. 이미 학습한 다음 항목은 제외하세요: [" + seenList + "]",
-        "3. 반드시 아래 JSON 배열 형식으로만 응답하세요 (마크다운이나 부가 설명 금지):",
-        "[",
-        "  {",
-        '    "category": "' + (currentCategory === "전체" ? "의학용어 또는 영상판독 또는 병원회화" : currentCategory) + '",',
-        '    "en": "핵심 영어 표현 또는 판독 문구",',
-        '    "ko": "자연스러운 한국어 뜻",',
-        '    "example_en": "실제 임상 차팅 또는 대화 예문 (영어)",',
-        '    "example_ko": "예문의 한국어 해석",',
-        '    "tip": "현장 활용 팁이나 약어 설명 (1문장)"',
-        "  }",
-        "]"
-      ].join("\n");
-
-      try {
-        const items = await callProxyAI(prompt);
-        if (!Array.isArray(items) || items.length === 0) {
-          throw new Error("유효한 학습 데이터를 받지 못했습니다.");
-        }
-        localStorage.setItem(cacheKey, JSON.stringify(items));
-        addSeenTerms(items);
-        renderCards(items, container);
-      } catch (err) {
-        container.innerHTML = '<div class="status-box">불러오기 실패: ' + escapeHtml(err.message) + '<br><br><button class="btn-outline" onclick="loadDailyCards(true)">다시 시도</button></div>';
-      }
-    }
-
     function getBookmarks() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem("bookmarks") || "[]"); } catch { return []; }
+    }
+    function saveBookmarks(list) {
+      localStorage.setItem("bookmarks", JSON.stringify(list));
+      document.getElementById("bookmark-count").textContent = list.length;
     }
 
-    function updateBookmarkCount() {
-      document.getElementById("bookmark-count").textContent = getBookmarks().length;
+    // TTS 속도 조절 및 재생
+    function setSpeed(rate) {
+      speechRate = rate;
+      document.getElementById("speed-10").classList.toggle("active", rate === 1.0);
+      document.getElementById("speed-075").classList.toggle("active", rate === 0.75);
     }
 
-    function isBookmarked(enText) {
-      return getBookmarks().some(b => b && b.en === enText);
-    }
-
-    function toggleBookmark(item) {
-      let bookmarks = getBookmarks();
-      const idx = bookmarks.findIndex(b => b && b.en === item.en);
-      if (idx >= 0) {
-        bookmarks.splice(idx, 1);
-        showToast("단어장에서 삭제되었습니다.");
-      } else {
-        bookmarks.unshift(item);
-        showToast("단어장에 저장되었습니다 ★");
-      }
-      localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify(bookmarks));
-      updateBookmarkCount();
-
-      if (document.getElementById("tab-daily").classList.contains("active")) {
-        const cached = localStorage.getItem(getTodayCacheKey(currentCategory));
-        if (cached) renderCards(JSON.parse(cached), document.getElementById("daily-container"));
-      } else if (document.getElementById("tab-bookmarks").classList.contains("active")) {
-        renderBookmarks();
-      }
-    }
-
-    function clearAllBookmarks() {
-      if (getBookmarks().length === 0) return;
-      if (confirm("저장된 단어를 모두 삭제할까요?")) {
-        localStorage.removeItem(STORAGE_KEYS.BOOKMARKS);
-        updateBookmarkCount();
-        renderBookmarks();
-        showToast("단어장이 비워졌습니다.");
-      }
-    }
-
-    function renderCards(items, container) {
-      if (!items || items.length === 0) {
-        container.innerHTML = '<div class="status-box">표시할 항목이 없습니다.</div>';
+    function speakText(text, lang = "en-US") {
+      if (!("speechSynthesis" in window)) {
+        alert("이 브라우저는 음성 듣기를 지원하지 않습니다.");
         return;
       }
-
-      container.innerHTML = "";
-      items.forEach(item => {
-        if (!item) return;
-        const saved = isBookmarked(item.en);
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML =
-          '<div class="card-header">' +
-            '<span class="badge">' + escapeHtml(item.category || currentCategory) + '</span>' +
-            '<button class="star-btn ' + (saved ? "saved" : "") + '" title="단어장 저장">' + (saved ? "★" : "☆") + '</button>' +
-          '</div>' +
-          '<div class="term-row">' +
-            '<div class="term-en">' + escapeHtml(item.en || "") + '</div>' +
-            '<button class="tts-btn term-tts-btn">🔊 듣기</button>' +
-          '</div>' +
-          '<div class="term-ko">' + escapeHtml(item.ko || "") + '</div>' +
-          '<div class="example-box">' +
-            '<div class="term-row">' +
-              '<div class="example-en">' + escapeHtml(item.example_en || "") + '</div>' +
-              '<button class="tts-btn ex-tts-btn">🔊 예문</button>' +
-            '</div>' +
-            '<div class="example-ko">' + escapeHtml(item.example_ko || "") + '</div>' +
-          '</div>' +
-          (item.tip ? '<div class="tip-text">💡 ' + escapeHtml(item.tip) + '</div>' : "");
-
-        card.querySelector(".star-btn").addEventListener("click", () => toggleBookmark(item));
-        card.querySelector(".term-tts-btn").addEventListener("click", () => speakText(item.en || ""));
-        card.querySelector(".ex-tts-btn").addEventListener("click", () => speakText(item.example_en || ""));
-        container.appendChild(card);
-      });
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang.startsWith(lang.split("-")[0]));
+      if (preferred) utter.voice = preferred;
+      window.speechSynthesis.speak(utter);
     }
 
-    function renderBookmarks() {
-      const container = document.getElementById("bookmarks-container");
-      const bookmarks = getBookmarks();
-      if (bookmarks.length === 0) {
-        container.innerHTML = '<div class="status-box">아직 저장한 표현이 없습니다.<br>오늘의 학습 카드 우측 상단 별표(☆)를 눌러 저장해 보세요.</div>';
-        return;
-      }
-      renderCards(bookmarks, container);
+    // 메인 탭 전환
+    function switchMainTab(tab) {
+      document.querySelectorAll(".main-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+      if (tab === "bookmarks") renderBookmarks();
     }
 
-    // 독립 패널 전환 (한->영 창과 영->한 창 완전히 분리)
-    function setDirection(dir) {
-      if (isRecording && recognition) {
-        recognition.stop();
-      }
-
+    // 번역 방향 전환 (입력/결과 완전 분리)
+    function switchTransDir(dir) {
       document.getElementById("dir-ko2en").classList.toggle("active", dir === "ko2en");
       document.getElementById("dir-en2ko").classList.toggle("active", dir === "en2ko");
-
       document.getElementById("panel-ko2en").classList.toggle("active", dir === "ko2en");
       document.getElementById("panel-en2ko").classList.toggle("active", dir === "en2ko");
     }
 
-    function resetMicButtons() {
-      const btnKo = document.getElementById("mic-btn-ko2en");
-      const btnEn = document.getElementById("mic-btn-en2ko");
-      btnKo.classList.remove("recording");
-      btnKo.textContent = "🎤 한국어로 말하기";
-      btnEn.classList.remove("recording");
-      btnEn.textContent = "🎤 영어로 말하기";
+    // 프록시 API 호출
+    async function callProxy(prompt) {
+      const res = await fetch(PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error?.message || `HTTP ${res.status}`);
+      }
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return JSON.parse(rawText);
     }
 
-    function initSpeechRecognition() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    // 학습 프롬프트 생성
+    function buildStudyPrompt(category, excludeList) {
+      const catDesc =
+        category === "전체"
+          ? "병원 회화, 영상·심초음파 판독(X-ray, CT, MRI, Echo), 핵심 의학용어 중 랜덤으로 섞어서"
+          : `'${category}' 분야에서 임상 간호사와 의료진이 실무에서 자주 쓰는`;
+      const excludeText = excludeList.length > 0 ? `다음 표현은 제외하세요: ${excludeList.slice(-40).join(", ")}.` : "";
 
-      if (!SpeechRecognition) {
-        const noSupport = () => showToast("이 브라우저는 음성 인식을 지원하지 않습니다. 키보드 마이크를 이용해 주세요.");
-        document.getElementById("mic-btn-ko2en").onclick = noSupport;
-        document.getElementById("mic-btn-en2ko").onclick = noSupport;
+      return `${catDesc} 실용적인 영어 표현 정확히 2개를 JSON 배열로 만들어 주세요. ${excludeText}
+반드시 순수 한글만 사용하고 한자나 일본어는 절대 쓰지 마세요.
+JSON 형식:
+[
+  {
+    "category": "병원회화 또는 영상판독 또는 의학용어",
+    "en": "영어 표현",
+    "ko": "자연스러운 순수 한글 뜻",
+    "example_en": "임상 상황 영어 예문 1문장",
+    "example_ko": "예문의 자연스러운 순수 한글 해석",
+    "tip": "의료진 실무 팁 1줄 (순수 한글)"
+  }
+]`;
+    }
+
+    // 미리 불러오기 상태 점 표시 업데이트
+    function updatePrefetchDot() {
+      const dot = document.getElementById("prefetch-dot");
+      if (!dot) return;
+      dot.classList.toggle("ready", Boolean(prefetchCache[currentCategory]?.length));
+    }
+
+    // 백그라운드 미리 불러오기 (Pre-fetch)
+    async function triggerPrefetch(category) {
+      if (prefetchLoading[category] || prefetchCache[category]?.length) {
+        updatePrefetchDot();
+        return;
+      }
+      prefetchLoading[category] = true;
+      updatePrefetchDot();
+      try {
+        const exclude = [...getSeenTerms(), ...currentItems.map(i => i.en)];
+        const items = await callProxy(buildStudyPrompt(category, exclude));
+        if (Array.isArray(items) && items.length > 0) {
+          prefetchCache[category] = items;
+        }
+      } catch (e) {
+        // 백그라운드 프리패치 실패는 조용히 무시
+      } finally {
+        prefetchLoading[category] = false;
+        updatePrefetchDot();
+      }
+    }
+
+    // 카테고리 선택
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === cat));
+      loadDailyExpressions(false);
+    }
+
+    // 오늘의 표현 불러오기 (캐시 우선)
+    async function loadDailyExpressions(forceNew = false) {
+      const container = document.getElementById("study-list");
+      const cacheKey = getDailyCacheKey(currentCategory);
+
+      if (!forceNew) {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          try {
+            currentItems = JSON.parse(cached);
+            renderStudyCards(currentItems);
+            triggerPrefetch(currentCategory);
+            return;
+          } catch {}
+        }
+      }
+
+      // 새 표현 요청 시 미리 불러온 데이터가 있으면 0.1초 만에 즉시 표시!
+      if (forceNew && prefetchCache[currentCategory]?.length) {
+        const nextItems = prefetchCache[currentCategory];
+        delete prefetchCache[currentCategory];
+        currentItems = nextItems;
+        localStorage.setItem(cacheKey, JSON.stringify(currentItems));
+        addSeenTerms(currentItems.map(i => i.en));
+        renderStudyCards(currentItems);
+        triggerPrefetch(currentCategory); // 다음 세트 또 미리 불러오기
         return;
       }
 
-      recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = true;
+      container.innerHTML = `<div class="state-box"><div class="spinner"></div>임상 영어 표현을 불러오는 중...</div>`;
+      document.getElementById("btn-refresh").disabled = true;
 
-      let baseText = "";
-
-      recognition.onstart = () => {
-        isRecording = true;
-        const targetInput = document.getElementById("input-" + recordingTarget);
-        const targetBtn = document.getElementById("mic-btn-" + recordingTarget);
-        baseText = targetInput.value.trim();
-        targetBtn.classList.add("recording");
-        targetBtn.textContent = "⏹ 듣는 중... (터치 시 종료)";
-      };
-
-      recognition.onresult = (event) => {
-        if (!recordingTarget) return;
-        const targetInput = document.getElementById("input-" + recordingTarget);
-        let interim = "";
-        let finalTranscript = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript;
-          } else {
-            interim += transcript;
-          }
-        }
-        const combined = [baseText, finalTranscript || interim].filter(Boolean).join(" ");
-        targetInput.value = combined;
-        if (finalTranscript) {
-          baseText = [baseText, finalTranscript].filter(Boolean).join(" ");
-        }
-      };
-
-      recognition.onerror = (event) => {
-        isRecording = false;
-        recordingTarget = null;
-        resetMicButtons();
-        if (event.error === "not-allowed") {
-          showToast("마이크 권한을 허용해 주세요.");
-        } else if (event.error !== "aborted") {
-          showToast("음성이 인식되지 않았습니다. 다시 시도해 주세요.");
-        }
-      };
-
-      recognition.onend = () => {
-        isRecording = false;
-        recordingTarget = null;
-        resetMicButtons();
-      };
+      try {
+        const items = await callProxy(buildStudyPrompt(currentCategory, getSeenTerms()));
+        if (!Array.isArray(items) || items.length === 0) throw new Error("응답 형식이 올바르지 않습니다.");
+        currentItems = items;
+        localStorage.setItem(cacheKey, JSON.stringify(currentItems));
+        addSeenTerms(currentItems.map(i => i.en));
+        renderStudyCards(currentItems);
+        triggerPrefetch(currentCategory);
+      } catch (err) {
+        container.innerHTML = `
+          <div class="state-box">
+            <p style="margin-bottom:12px;">불러오기 실패: ${escapeHtml(err.message)}</p>
+            <button class="btn-outline" onclick="loadDailyExpressions(${forceNew})">다시 시도</button>
+          </div>`;
+      } finally {
+        document.getElementById("btn-refresh").disabled = false;
+      }
     }
 
-    function toggleSpeechRecognition(targetDir) {
-      if (!recognition) return;
-      if (isRecording) {
-        recognition.stop();
+    function loadNewExpressions() {
+      loadDailyExpressions(true);
+    }
+
+    function resetHistory() {
+      if (!confirm("오늘의 학습 캐시와 출제 기록을 초기화할까요? (단어장은 유지됩니다)")) return;
+      localStorage.removeItem("seen_terms");
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith("daily_cache_")) localStorage.removeItem(k);
+      });
+      Object.keys(prefetchCache).forEach(k => delete prefetchCache[k]);
+      loadDailyExpressions(true);
+    }
+
+    // 카드 렌더링
+    function renderStudyCards(items) {
+      const container = document.getElementById("study-list");
+      const bookmarks = getBookmarks();
+      document.getElementById("study-status").textContent = `오늘의 추천 표현 ${items.length}개`;
+
+      container.innerHTML = items.map((item, idx) => {
+        const isSaved = bookmarks.some(b => b.en === item.en);
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge">${escapeHtml(item.category || currentCategory)}</span>
+              <button class="star-btn ${isSaved ? "saved" : ""}" onclick="toggleBookmark(${idx})" title="단어장 저장">
+                ${isSaved ? "★" : "☆"}
+              </button>
+            </div>
+            <div class="phrase-row">
+              <div class="en-phrase">${escapeHtml(item.en)}</div>
+              <button class="tts-btn" onclick="speakText(${JSON.stringify(item.en)})">🔊 듣기</button>
+            </div>
+            <div class="ko-meaning">${escapeHtml(item.ko)}</div>
+            <div class="example-box">
+              <div class="example-top">
+                <div class="example-en">${escapeHtml(item.example_en)}</div>
+                <button class="tts-btn" onclick="speakText(${JSON.stringify(item.example_en)})">🔊 예문</button>
+              </div>
+              <div class="example-ko">${escapeHtml(item.example_ko)}</div>
+            </div>
+            <div class="tip-box">💡 ${escapeHtml(item.tip)}</div>
+          </article>
+        `;
+      }).join("");
+      updatePrefetchDot();
+    }
+
+    // 북마크 토글
+    function toggleBookmark(idx) {
+      const item = currentItems[idx];
+      if (!item) return;
+      let list = getBookmarks();
+      const exists = list.some(b => b.en === item.en);
+      if (exists) {
+        list = list.filter(b => b.en !== item.en);
       } else {
-        try {
-          recordingTarget = targetDir;
-          recognition.lang = targetDir === "ko2en" ? "ko-KR" : "en-US";
-          recognition.start();
-        } catch (e) {
-          recognition.stop();
-        }
+        list.unshift(item);
+      }
+      saveBookmarks(list);
+      renderStudyCards(currentItems);
+    }
+
+    function removeBookmark(en) {
+      const list = getBookmarks().filter(b => b.en !== en);
+      saveBookmarks(list);
+      renderBookmarks();
+      if (currentItems.length) renderStudyCards(currentItems);
+    }
+
+    function renderBookmarks() {
+      const container = document.getElementById("bookmark-list");
+      const list = getBookmarks();
+      if (list.length === 0) {
+        container.innerHTML = `<div class="state-box">저장된 표현이 없습니다.<br>학습 카드 우측 상단의 ☆ 버튼을 눌러 저장해 보세요.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <article class="card">
+          <div class="card-top">
+            <span class="badge">${escapeHtml(item.category || "의학영어")}</span>
+            <button class="star-btn saved" onclick="removeBookmark(${JSON.stringify(item.en)})" title="삭제">★</button>
+          </div>
+          <div class="phrase-row">
+            <div class="en-phrase">${escapeHtml(item.en)}</div>
+            <button class="tts-btn" onclick="speakText(${JSON.stringify(item.en)})">🔊 듣기</button>
+          </div>
+          <div class="ko-meaning">${escapeHtml(item.ko)}</div>
+          <div class="example-box">
+            <div class="example-top">
+              <div class="example-en">${escapeHtml(item.example_en)}</div>
+              <button class="tts-btn" onclick="speakText(${JSON.stringify(item.example_en)})">🔊 예문</button>
+            </div>
+            <div class="example-ko">${escapeHtml(item.example_ko)}</div>
+          </div>
+          <div class="tip-box">💡 ${escapeHtml(item.tip)}</div>
+        </article>
+      `).join("");
+    }
+
+    // 양방향 번역 실행
+    async function runTranslate(dir) {
+      const inputEl = document.getElementById(`input-${dir}`);
+      const resultEl = document.getElementById(`result-${dir}`);
+      const btnEl = document.getElementById(`btn-${dir}`);
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      btnEl.disabled = true;
+      resultEl.innerHTML = `<div class="state-box"><div class="spinner"></div>변환 중...</div>`;
+
+      const prompt =
+        dir === "ko2en"
+          ? `한국어 의료 현장 표현을 자연스럽고 정중한 병원 영어로 번역해 주세요. 입력: "${text}"
+반드시 순수 한글 설명만 사용하고 한자/일본어는 쓰지 마세요.
+JSON 형식: {"main": "가장 자연스러운 영어 표현", "alt": "조금 더 쉬운 영어 표현", "note": "임상 뉘앙스 설명 (순수 한글)"}`
+          : `외국인 환자의 영어 말이나 영문 의학 소견을 한국 의료진이 이해하기 쉽게 순수 한글로 번역해 주세요. 입력: "${text}"
+한자나 일본어는 절대 쓰지 마세요.
+JSON 형식: {"main": "자연스러운 순수 한글 번역", "alt": "의료진 확인 포인트 (순수 한글)", "note": "핵심 의학 용어 풀이 (순수 한글)"}`;
+
+      try {
+        const res = await callProxy(prompt);
+        const isKo2En = dir === "ko2en";
+        resultEl.innerHTML = `
+          <div class="result-box">
+            <div class="result-label">
+              <span>${isKo2En ? "추천 영어 표현" : "한국어 해석"}</span>
+              ${isKo2En ? `<button class="tts-btn" onclick="speakText(${JSON.stringify(res.main || "")})">🔊 듣기</button>` : ""}
+            </div>
+            <div class="result-main">${escapeHtml(res.main || "")}</div>
+            ${res.alt ? `<div class="result-sub"><strong>${isKo2En ? "쉬운 표현:" : "확인 포인트:"}</strong> ${escapeHtml(res.alt)} ${isKo2En ? `<button class="tts-btn" style="margin-left:6px;padding:3px 8px;" onclick="speakText(${JSON.stringify(res.alt)})">🔊</button>` : ""}</div>` : ""}
+            ${res.note ? `<div class="result-sub">💡 ${escapeHtml(res.note)}</div>` : ""}
+          </div>
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `<div class="state-box">변환 실패: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btnEl.disabled = false;
       }
     }
 
-    function clearPanel(targetDir) {
-      if (isRecording && recognition) recognition.stop();
-      document.getElementById("input-" + targetDir).value = "";
-      document.getElementById("result-" + targetDir).innerHTML = "";
-    }
-
-    // 1) 한국어 -> 영어 전용 변환 함수
-    async function runKoToEn() {
-      const input = document.getElementById("input-ko2en").value.trim();
-      if (!input) {
-        showToast("번역할 우리말을 먼저 입력해 주세요.");
+    // 음성 인식 (Web Speech API)
+    let activeRecognition = null;
+    function toggleMic(dir, lang) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("이 브라우저는 음성 인식을 지원하지 않습니다. (Chrome/Edge 권장)");
+        return;
+      }
+      const micBtn = document.getElementById(`mic-${dir}`);
+      if (activeRecognition) {
+        activeRecognition.stop();
+        activeRecognition = null;
+        micBtn.classList.remove("recording");
         return;
       }
 
-      if (isRecording && recognition) recognition.stop();
+      const rec = new SpeechRecognition();
+      rec.lang = lang;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      activeRecognition = rec;
+      micBtn.classList.add("recording");
 
-      const btn = document.getElementById("submit-ko2en");
-      const container = document.getElementById("result-ko2en");
-      btn.disabled = true;
-      container.innerHTML = '<div class="status-box"><div class="spinner"></div>임상 영어 표현으로 변환 중입니다...</div>';
-
-      try {
-        const prompt = [
-          "당신은 한국 대학병원 임상 의학영어 전문가입니다.",
-          '다음 한국어 문장을 의료 현장에 맞게 변환해 주세요: "' + input + '"',
-          "반드시 아래 JSON 객체 형식으로만 응답하세요 (마크다운 금지):",
-          "{",
-          '  "patient_en": "외국인 환자에게 직접 말할 때 쓰는 쉽고 친절한 영어 표현",',
-          '  "charting_en": "의무기록(EMR) 차팅이나 의료진 간 인계에 쓰는 전문 의학영어 표현",',
-          '  "keywords": ["핵심 의학용어1 (한글뜻)", "핵심 의학용어2 (한글뜻)", "핵심 의학용어3 (한글뜻)"]',
-          "}"
-        ].join("\n");
-
-        const res = await callProxyAI(prompt);
-        container.innerHTML =
-          '<div class="result-block">' +
-            '<div class="result-title">' +
-              '<span>🗣️ 환자 설명용 (쉬운 영어)</span>' +
-              '<div style="display:flex; gap:5px;">' +
-                '<button class="tts-btn" id="btn-speak-patient">🔊 듣기</button>' +
-                '<button class="tts-btn" id="btn-copy-patient">복사</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="result-content">' + escapeHtml(res.patient_en || "") + '</div>' +
-          '</div>' +
-          '<div class="result-block">' +
-            '<div class="result-title">' +
-              '<span>📋 의료진·차팅용 (전문 영어)</span>' +
-              '<div style="display:flex; gap:5px;">' +
-                '<button class="tts-btn" id="btn-speak-charting">🔊 듣기</button>' +
-                '<button class="tts-btn" id="btn-copy-charting">복사</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="result-content">' + escapeHtml(res.charting_en || "") + '</div>' +
-          '</div>' +
-          '<div class="result-block">' +
-            '<div class="result-title"><span>🔑 핵심 키워드</span></div>' +
-            '<div class="keyword-list">' +
-              (res.keywords || []).map(k => '<span class="keyword-pill">' + escapeHtml(k) + '</span>').join("") +
-            '</div>' +
-          '</div>';
-
-        document.getElementById("btn-speak-patient").addEventListener("click", () => speakText(res.patient_en || ""));
-        document.getElementById("btn-copy-patient").addEventListener("click", () => copyText(res.patient_en || ""));
-        document.getElementById("btn-speak-charting").addEventListener("click", () => speakText(res.charting_en || ""));
-        document.getElementById("btn-copy-charting").addEventListener("click", () => copyText(res.charting_en || ""));
-      } catch (err) {
-        container.innerHTML = '<div class="status-box">변환 실패: ' + escapeHtml(err.message) + '</div>';
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    // 2) 영어 -> 한국어 전용 해석 함수
-    async function runEnToKo() {
-      const input = document.getElementById("input-en2ko").value.trim();
-      if (!input) {
-        showToast("해석할 영어 문장을 먼저 입력하거나 녹음해 주세요.");
-        return;
-      }
-
-      if (isRecording && recognition) recognition.stop();
-
-      const btn = document.getElementById("submit-en2ko");
-      const container = document.getElementById("result-en2ko");
-      btn.disabled = true;
-      container.innerHTML = '<div class="status-box"><div class="spinner"></div>영어 내용을 임상 맥락에 맞게 해석 중입니다...</div>';
-
-      try {
-        const prompt = [
-          "당신은 한국 대학병원 임상 의학영어 전문가입니다.",
-          '환자의 영어 발화 또는 영문 영상·진료 소견을 분석해 주세요: "' + input + '"',
-          "반드시 아래 JSON 객체 형식으로만 응답하세요 (마크다운 금지):",
-          "{",
-          '  "korean_meaning": "자연스럽고 정확한 한국어 해석",',
-          '  "medical_terms": ["포함된 의학용어/약어 또는 증상 표현 풀이1", "풀이2"],',
-          '  "followups": [',
-          '    { "en": "의료진이 환자에게 바로 이어서 물어볼 수 있는 핵심 확인 질문 (영어)", "ko": "질문의 한국어 뜻" },',
-          '    { "en": "두 번째 추천 확인 질문 (영어)", "ko": "질문의 한국어 뜻" }',
-          "  ]",
-          "}"
-        ].join("\n");
-
-        const res = await callProxyAI(prompt);
-        container.innerHTML =
-          '<div class="result-block">' +
-            '<div class="result-title">' +
-              '<span>🇰🇷 한국어 해석</span>' +
-              '<button class="tts-btn" id="btn-copy-ko">복사</button>' +
-            '</div>' +
-            '<div class="result-content">' + escapeHtml(res.korean_meaning || "") + '</div>' +
-          '</div>' +
-          '<div class="result-block">' +
-            '<div class="result-title"><span>🩺 핵심 의학 용어·증상 풀이</span></div>' +
-            '<div class="keyword-list">' +
-              (res.medical_terms || []).map(t => '<span class="keyword-pill">' + escapeHtml(t) + '</span>').join("") +
-            '</div>' +
-          '</div>' +
-          '<div class="result-block" id="followup-block">' +
-            '<div class="result-title"><span>💬 바로 이어서 물어볼 추천 질문</span></div>' +
-          '</div>';
-
-        document.getElementById("btn-copy-ko").addEventListener("click", () => copyText(res.korean_meaning || ""));
-
-        const followupBlock = document.getElementById("followup-block");
-        (res.followups || []).forEach(f => {
-          const itemEl = document.createElement("div");
-          itemEl.className = "followup-item";
-          itemEl.innerHTML =
-            '<div class="term-row">' +
-              '<div class="example-en">' + escapeHtml(f.en || "") + '</div>' +
-              '<button class="tts-btn followup-tts-btn">🔊 질문하기</button>' +
-            '</div>' +
-            '<div class="example-ko">' + escapeHtml(f.ko || "") + '</div>';
-          itemEl.querySelector(".followup-tts-btn").addEventListener("click", () => speakText(f.en || ""));
-          followupBlock.appendChild(itemEl);
-        });
-      } catch (err) {
-        container.innerHTML = '<div class="status-box">해석 실패: ' + escapeHtml(err.message) + '</div>';
-      } finally {
-        btn.disabled = false;
-      }
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById(`input-${dir}`).value = transcript;
+      };
+      rec.onerror = () => {
+        micBtn.classList.remove("recording");
+        activeRecognition = null;
+      };
+      rec.onend = () => {
+        micBtn.classList.remove("recording");
+        activeRecognition = null;
+      };
+      rec.start();
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+        .replace(/'/g, "&#39;");
     }
+
+    // 초기화
+    document.getElementById("bookmark-count").textContent = getBookmarks().length;
+    loadDailyExpressions(false);
   </script>
 </body>
 </html>
