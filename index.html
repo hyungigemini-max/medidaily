@@ -30,6 +30,53 @@
       padding-bottom: 84px;
     }
 
+    /* In-app browser banner */
+    .inapp-banner {
+      display: none;
+      background: #fef9c3;
+      border-bottom: 1px solid #fde047;
+      color: #713f12;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .inapp-banner.show { display: block; }
+    .inapp-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .inapp-text strong { display: block; font-size: 0.85rem; margin-bottom: 2px; }
+    .inapp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .inapp-btn {
+      background: #854d0e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .inapp-close {
+      background: none;
+      border: none;
+      color: #854d0e;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      line-height: 1;
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -305,6 +352,18 @@
   </style>
 </head>
 <body>
+  <!-- 인앱 브라우저 안내 배너 (카카오톡·네이버·인스타 접속 시에만 표시) -->
+  <div id="inappBanner" class="inapp-banner" role="alert">
+    <div class="inapp-inner">
+      <div class="inapp-text">
+        <strong>인앱 브라우저로 접속하셨나요?</strong>
+        <span id="inappDesc">음성 재생·마이크 입력과 단어장 유지를 위해 외부 브라우저(Chrome/Safari)로 열기를 권장합니다.</span>
+        <div class="inapp-actions" id="inappActions"></div>
+      </div>
+      <button class="inapp-close" id="inappCloseBtn" aria-label="배너 닫기">✕</button>
+    </div>
+  </div>
+
   <header>
     <div class="brand">MediDaily <span>임상 의학영어</span></div>
     <button class="btn btn-outline btn-sm" id="resetHistoryBtn" title="중복 방지 기록 초기화">이력 초기화</button>
@@ -372,6 +431,50 @@
 
   <script>
     const PROXY_URL = "https://medidaily-proxy.hyungigemini.workers.dev";
+
+    // 인앱 브라우저 감지 및 안내 배너 초기화
+    function initInAppBanner() {
+      const ua = navigator.userAgent || "";
+      const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line/i.test(ua);
+      if (!isInApp) return;
+
+      const banner = document.getElementById("inappBanner");
+      const desc = document.getElementById("inappDesc");
+      const actions = document.getElementById("inappActions");
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+      if (isAndroid) {
+        const openBtn = document.createElement("button");
+        openBtn.className = "inapp-btn";
+        openBtn.textContent = "외부 브라우저(Chrome)로 열기";
+        openBtn.addEventListener("click", () => {
+          const targetUrl = `${location.host}${location.pathname}${location.search}`;
+          location.href = `intent://${targetUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+        });
+        actions.appendChild(openBtn);
+      } else if (isIOS) {
+        desc.textContent = "우측 하단 메뉴에서 'Safari로 열기'를 누른 뒤 홈 화면에 추가하시면 음성 기능과 단어장이 안정적으로 유지됩니다.";
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "inapp-btn";
+        copyBtn.textContent = "주소 복사하기";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(location.href);
+            copyBtn.textContent = "복사 완료!";
+          } catch (_) {
+            alert("주소를 길게 눌러 복사해 주세요: " + location.href);
+          }
+        });
+        actions.appendChild(copyBtn);
+      }
+
+      document.getElementById("inappCloseBtn").addEventListener("click", () => {
+        banner.classList.remove("show");
+      });
+
+      banner.classList.add("show");
+    }
 
     // 1) 특수검사 27종 마스터 풀
     const SPECIAL_EXAMS = [
@@ -474,33 +577,28 @@
       { group: "혈역학", term: "Lactate clearance & ScvO2", note: "젖산 청소율 및 중심정맥산소포화도, 조직 저관류 회복 여부 평가 지표" }
     ];
 
-    // 4) 병원 회화 5대 상황별 실전 풀 (입원안내 / 통증사정 / 투약설명 / 낙상예방 / 퇴원교육)
+    // 4) 병원 회화 5대 상황별 실전 풀
     const CONVERSATION_POOL = [
-      // 입원안내
       { group: "입원안내", scenario: "환자 확인 팔찌(ID band) 착용 및 성함·생년월일 확인", focus: "환자 안전 기본 절차, 투약·검사 전 2가지 이상 지표 확인" },
       { group: "입원안내", scenario: "병실 내 호출벨(Call bell) 위치와 사용법, 간호사실 연락 안내", focus: "도움이 필요하거나 불편할 때 즉시 벨을 누르도록 교육" },
       { group: "입원안내", scenario: "식사 시간, 보호자 상주 및 면회 시간, 외출·외박 규정 안내", focus: "병동 생활 수칙 및 감염 예방을 위한 손위생·마스크 안내" },
       { group: "입원안내", scenario: "과거 병력, 알레르기(약물·음식), 현재 복용 중인 지참약 확인", focus: "중복 투약 및 아나필락시스 예방을 위한 초기 간호 사정" },
       { group: "입원안내", scenario: "활력징후 측정 시간과 주치의 회진 일정 안내", focus: "정기적인 혈압·체온 측정 및 질문 사항 미리 메모 권장" },
-      // 통증사정
       { group: "통증사정", scenario: "NRS 0~10점 통증 척도로 현재 통증 강도 확인하기", focus: "0점은 통증 없음, 10점은 상상할 수 있는 최악의 통증 기준 설명" },
       { group: "통증사정", scenario: "통증의 양상(찌르는 듯함, 묵직함, 쥐어짜는 느낌)과 방사 여부 묻기", focus: "흉통·복통 감별을 위한 구체적인 통증 성격 파악" },
       { group: "통증사정", scenario: "통증이 언제 시작되었고, 무엇을 할 때 심해지거나 나아지는지 묻기", focus: "악화·완화 요인 및 지속 시간 파악" },
       { group: "통증사정", scenario: "진통제 투여 후 30분~1시간 뒤 통증 재평가하기", focus: "약물 효과 확인 및 부작용(어지러움, 오심) 여부 점검" },
       { group: "통증사정", scenario: "PCA(자가통증조절장치) 버튼 사용법 및 안전 잠금시간 설명", focus: "환자 본인만 누르도록 교육, 과다 투여 방지 장치 안내" },
-      // 투약설명
       { group: "투약설명", scenario: "경구약 복용 시간(식전·식후·취침 전)과 복용 목적 설명", focus: "환자 이름 확인 후 물과 함께 삼키도록 안내" },
       { group: "투약설명", scenario: "정맥주사(IV) 및 항생제 투여 전 피부반응검사(AST) 설명", focus: "주사 부위 붓기·통증·발진·호흡곤란 시 즉시 알리도록 교육" },
       { group: "투약설명", scenario: "항응고제·항혈소판제 복용 시 출혈 징후 주의사항 안내", focus: "잇몸 출혈, 멍, 혈뇨, 흑색변 관찰 및 치과 시술 전 상담 필요" },
       { group: "투약설명", scenario: "이뇨제·혈압약 복용 후 기립성 저혈압 및 어지러움 주의 설명", focus: "천천히 일어나기, 화장실 자주 갈 수 있음 안내" },
       { group: "투약설명", scenario: "인슐린 주사 부위 순환 및 저혈당 증상(식은땀·떨림) 대처 설명", focus: "저혈당 시 사탕·주스 섭취 및 간호사 즉시 호출" },
-      // 낙상예방
       { group: "낙상예방", scenario: "침대 난간(Side rail) 올려두기 및 침대 높이 최저 유지 안내", focus: "수면 중 추락 예방, 난간을 넘어 내려오지 않도록 당부" },
       { group: "낙상예방", scenario: "기립 시 침대 걸터앉아 1~2분 어지러움 확인 후 천천히 일어서기", focus: "기립성 저혈압 및 수면제·진정제 복용 후 낙상 예방" },
       { group: "낙상예방", scenario: "화장실 이동이나 야간 이동 시 반드시 호출벨로 도움 요청하기", focus: "혼자 무리하게 움직이지 않고 보호자나 간호사와 동행" },
       { group: "낙상예방", scenario: "미끄럼 방지 신발 착용 및 병실 바닥 물기·수액줄 걸림 주의", focus: "슬리퍼나 양말만 신지 않도록 교육, 폴대 잡을 때 주의" },
       { group: "낙상예방", scenario: "낙상 고위험군 표식 안내 및 보호자 자리 비울 때 간호사에게 알리기", focus: "섬망·고령·근력 저하 환자의 집중 안전 관리" },
-      // 퇴원교육
       { group: "퇴원교육", scenario: "퇴원약 복용법과 임의로 약을 중단하지 않도록 안내", focus: "항생제·혈압약·항응고제 등 처방 기간 준수 강조" },
       { group: "퇴원교육", scenario: "외래 추적 진료 예약 날짜와 검사 일정 확인하기", focus: "외래 방문 전 금식이나 채혈 필요 여부 함께 안내" },
       { group: "퇴원교육", scenario: "수술·시술 상처 드레싱 관리 및 샤워 가능 시점 안내", focus: "상처 부위 발적·열감·고름·벌어짐 관찰 방법 설명" },
@@ -518,7 +616,6 @@
       return [...arr].sort(() => Math.random() - 0.5).slice(0, count);
     }
 
-    // 서로 다른 그룹에서 골고루 뽑기 (공용 헬퍼)
     function pickDiverseByGroup(pool, groupList, count = 3) {
       const groups = [...groupList].sort(() => Math.random() - 0.5);
       const result = [];
@@ -881,6 +978,7 @@ ${seen ? `중복 제외: ${seen}` : ""}
     });
 
     // 초기 실행
+    initInAppBanner();
     loadStudy(false);
   </script>
 </body>
